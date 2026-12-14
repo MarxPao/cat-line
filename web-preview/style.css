@@ -3527,3 +3527,330 @@ body.dark-mode .goal-step-est,
 body.dark-mode .goal-yarn-progress-head {
   color: #B5AAC7;
 }
+
+/* =========================================================
+   REFINAMENTO DO ANALYTICS & SUB-ABAS DO MAIS (v3.10.0)
+   ========================================================= */
+.subnav-pills-bar.mais-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.subnav-pills-bar.mais-4 .subnav-pill-btn {
+  min-width: 0;
+  width: 100%;
+  padding: 8px 4px;
+  min-height: 42px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.analytics-period-bar {
+  background: var(--bg-subtle);
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--border-soft);
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.period-pill {
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  min-height: 38px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c-gray-dark);
+}
+
+.period-pill.active {
+  background: var(--bg-card);
+  color: var(--c-ink);
+  box-shadow: 0 2px 6px rgba(24, 20, 37, 0.08);
+}
+
+.analytics-stat-grid {
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.stat-pill-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  padding: 12px;
+  gap: 4px;
+  min-width: 0;
+}
+
+.stat-pill-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--c-gray-dark);
+}
+
+.stat-pill-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--c-ink);
+}
+
+.stat-pill-sub {
+  font-size: 11.5px;
+  color: var(--c-gray-dark);
+  line-height: 1.3;
+}
+
+.analytics-mini-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.analytics-mini-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.analytics-mini-title {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--c-ink);
+}
+
+.analytics-mini-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-gray-dark);
+}
+
+.analytics-mini-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+}
+
+.analytics-mini-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.analytics-mini-val {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--c-gray-dark);
+  white-space: nowrap;
+}
+
+.analytics-mini-track {
+  width: 100%;
+  height: 68px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.analytics-mini-fill {
+  width: 100%;
+  border-radius: 8px;
+  transition: height 260ms var(--ease-out);
+}
+
+.analytics-mini-fill.water {
+  background: linear-gradient(180deg, #38BDF8, #0EA5E9);
+}
+
+.analytics-mini-fill.sleep {
+  background: linear-gradient(180deg, #A78BFA, #6366F1);
+}
+
+.analytics-mini-fill.is-done {
+  background: linear-gradient(180deg, #4ADE80, #22C55E);
+}
+
+.analytics-mini-fill.is-warn {
+  background: linear-gradient(180deg, #FBBF24, #F59E0B);
+}
+
+.analytics-mini-day {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--c-gray-dark);
+}
+
+.analytics-mini-day.is-today {
+  color: var(--c-orange);
+}
+
+.analytics-progress-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.analytics-progress-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.analytics-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.analytics-progress-bar {
+  width: 100%;
+  height: 9px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.analytics-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 260ms var(--ease-out);
+}
+
+.delay-graph-canvas,
+.analytics-bar-canvas {
+  width: 100%;
+  height: 156px;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  display: block;
+}
+
+.analytics-chart-empty {
+  padding: 22px 14px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--c-gray-dark);
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-soft);
+  border-radius: 14px;
+  line-height: 1.4;
+}
+
+.heatmap-row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 38px 66px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.heatmap-label {
+  width: auto;
+  font-size: 12.5px;
+}
+
+.heatmap-track {
+  height: 10px;
+  border: none;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+}
+
+.heatmap-fill {
+  border-radius: 999px;
+}
+
+.heatmap-val {
+  width: auto;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.analytics-breakdown-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+}
+
+.analytics-target-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+  margin-top: 8px;
+}
+
+body.dark-mode .analytics-period-bar,
+body.dark-mode .analytics-mini-track,
+body.dark-mode .analytics-progress-bar,
+body.dark-mode .analytics-chart-empty,
+body.dark-mode .analytics-breakdown-row,
+body.dark-mode .heatmap-track,
+body.dark-mode .delay-graph-canvas,
+body.dark-mode .analytics-bar-canvas {
+  background: #1B162A !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+body.dark-mode .period-pill {
+  color: #B5AAC7;
+}
+
+body.dark-mode .period-pill.active {
+  background: #2D2742 !important;
+  color: #F4EFE6 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+body.dark-mode .stat-pill-card {
+  background: #241E38 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+body.dark-mode .stat-pill-title,
+body.dark-mode .stat-pill-sub,
+body.dark-mode .analytics-mini-meta,
+body.dark-mode .analytics-mini-val,
+body.dark-mode .analytics-mini-day,
+body.dark-mode .analytics-chart-empty {
+  color: #B5AAC7;
+}
+
+body.dark-mode .stat-pill-value,
+body.dark-mode .analytics-mini-title {
+  color: #F4EFE6;
+}

@@ -3547,6 +3547,333 @@ body.dark-mode .goal-yarn-progress-head {
   color: #B5AAC7;
 }
 
+/* =========================================================
+   REFINAMENTO DO ANALYTICS & SUB-ABAS DO MAIS (v3.10.0)
+   ========================================================= */
+.subnav-pills-bar.mais-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.subnav-pills-bar.mais-4 .subnav-pill-btn {
+  min-width: 0;
+  width: 100%;
+  padding: 8px 4px;
+  min-height: 42px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.analytics-period-bar {
+  background: var(--bg-subtle);
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--border-soft);
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.period-pill {
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  min-height: 38px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c-gray-dark);
+}
+
+.period-pill.active {
+  background: var(--bg-card);
+  color: var(--c-ink);
+  box-shadow: 0 2px 6px rgba(24, 20, 37, 0.08);
+}
+
+.analytics-stat-grid {
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.stat-pill-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  padding: 12px;
+  gap: 4px;
+  min-width: 0;
+}
+
+.stat-pill-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--c-gray-dark);
+}
+
+.stat-pill-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--c-ink);
+}
+
+.stat-pill-sub {
+  font-size: 11.5px;
+  color: var(--c-gray-dark);
+  line-height: 1.3;
+}
+
+.analytics-mini-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.analytics-mini-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.analytics-mini-title {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--c-ink);
+}
+
+.analytics-mini-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-gray-dark);
+}
+
+.analytics-mini-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+}
+
+.analytics-mini-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.analytics-mini-val {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--c-gray-dark);
+  white-space: nowrap;
+}
+
+.analytics-mini-track {
+  width: 100%;
+  height: 68px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.analytics-mini-fill {
+  width: 100%;
+  border-radius: 8px;
+  transition: height 260ms var(--ease-out);
+}
+
+.analytics-mini-fill.water {
+  background: linear-gradient(180deg, #38BDF8, #0EA5E9);
+}
+
+.analytics-mini-fill.sleep {
+  background: linear-gradient(180deg, #A78BFA, #6366F1);
+}
+
+.analytics-mini-fill.is-done {
+  background: linear-gradient(180deg, #4ADE80, #22C55E);
+}
+
+.analytics-mini-fill.is-warn {
+  background: linear-gradient(180deg, #FBBF24, #F59E0B);
+}
+
+.analytics-mini-day {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--c-gray-dark);
+}
+
+.analytics-mini-day.is-today {
+  color: var(--c-orange);
+}
+
+.analytics-progress-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.analytics-progress-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.analytics-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.analytics-progress-bar {
+  width: 100%;
+  height: 9px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.analytics-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 260ms var(--ease-out);
+}
+
+.delay-graph-canvas,
+.analytics-bar-canvas {
+  width: 100%;
+  height: 156px;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  display: block;
+}
+
+.analytics-chart-empty {
+  padding: 22px 14px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--c-gray-dark);
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-soft);
+  border-radius: 14px;
+  line-height: 1.4;
+}
+
+.heatmap-row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 38px 66px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.heatmap-label {
+  width: auto;
+  font-size: 12.5px;
+}
+
+.heatmap-track {
+  height: 10px;
+  border: none;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+}
+
+.heatmap-fill {
+  border-radius: 999px;
+}
+
+.heatmap-val {
+  width: auto;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.analytics-breakdown-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+}
+
+.analytics-target-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+  margin-top: 8px;
+}
+
+body.dark-mode .analytics-period-bar,
+body.dark-mode .analytics-mini-track,
+body.dark-mode .analytics-progress-bar,
+body.dark-mode .analytics-chart-empty,
+body.dark-mode .analytics-breakdown-row,
+body.dark-mode .heatmap-track,
+body.dark-mode .delay-graph-canvas,
+body.dark-mode .analytics-bar-canvas {
+  background: #1B162A !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+body.dark-mode .period-pill {
+  color: #B5AAC7;
+}
+
+body.dark-mode .period-pill.active {
+  background: #2D2742 !important;
+  color: #F4EFE6 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+body.dark-mode .stat-pill-card {
+  background: #241E38 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+body.dark-mode .stat-pill-title,
+body.dark-mode .stat-pill-sub,
+body.dark-mode .analytics-mini-meta,
+body.dark-mode .analytics-mini-val,
+body.dark-mode .analytics-mini-day,
+body.dark-mode .analytics-chart-empty {
+  color: #B5AAC7;
+}
+
+body.dark-mode .stat-pill-value,
+body.dark-mode .analytics-mini-title {
+  color: #F4EFE6;
+}
+
 </style>
 </head>
 <body>
@@ -8282,13 +8609,13 @@ const state = {
   dismissedReplanId: null,
   dismissedReplanDay: null,
   dailyCorrelationHistory: [
-    { dayKey: '2026-10-19', screenTimeMinutes: 25, socialApp: 'Instagram', punctualityPct: 92, goalsCompleted: 2, totalGoals: 2 },
-    { dayKey: '2026-10-20', screenTimeMinutes: 75, socialApp: 'Instagram', punctualityPct: 70, goalsCompleted: 1, totalGoals: 2 },
-    { dayKey: '2026-10-21', screenTimeMinutes: 30, socialApp: 'Instagram', punctualityPct: 90, goalsCompleted: 2, totalGoals: 2 },
-    { dayKey: '2026-10-22', screenTimeMinutes: 80, socialApp: 'Instagram', punctualityPct: 65, goalsCompleted: 1, totalGoals: 2 },
-    { dayKey: '2026-10-23', screenTimeMinutes: 20, socialApp: 'Instagram', punctualityPct: 95, goalsCompleted: 2, totalGoals: 2 },
-    { dayKey: '2026-10-24', screenTimeMinutes: 90, socialApp: 'Instagram', punctualityPct: 60, goalsCompleted: 1, totalGoals: 2 },
-    { dayKey: '2026-10-25', screenTimeMinutes: 35, socialApp: 'Instagram', punctualityPct: 88, goalsCompleted: 2, totalGoals: 2 }
+    { dayKey: '2026-10-19', screenTimeMinutes: 25, socialApp: 'Instagram', punctualityPct: 92, goalsCompleted: 2, totalGoals: 2, isSeed: true },
+    { dayKey: '2026-10-20', screenTimeMinutes: 75, socialApp: 'Instagram', punctualityPct: 70, goalsCompleted: 1, totalGoals: 2, isSeed: true },
+    { dayKey: '2026-10-21', screenTimeMinutes: 30, socialApp: 'Instagram', punctualityPct: 90, goalsCompleted: 2, totalGoals: 2, isSeed: true },
+    { dayKey: '2026-10-22', screenTimeMinutes: 80, socialApp: 'Instagram', punctualityPct: 65, goalsCompleted: 1, totalGoals: 2, isSeed: true },
+    { dayKey: '2026-10-23', screenTimeMinutes: 20, socialApp: 'Instagram', punctualityPct: 95, goalsCompleted: 2, totalGoals: 2, isSeed: true },
+    { dayKey: '2026-10-24', screenTimeMinutes: 90, socialApp: 'Instagram', punctualityPct: 60, goalsCompleted: 1, totalGoals: 2, isSeed: true },
+    { dayKey: '2026-10-25', screenTimeMinutes: 35, socialApp: 'Instagram', punctualityPct: 88, goalsCompleted: 2, totalGoals: 2, isSeed: true }
   ],
   minuteBank: {
     balanceMinutes: 30,
@@ -11910,7 +12237,8 @@ class AppUI {
 
   // Motor de Insights Acionáveis e Correlações Saudáveis (Fase 4)
   renderCorrelationInsightCard() {
-    const analysis = insightsEngine.analyzeCorrelation(state.dailyCorrelationHistory);
+    const realHistory = (state.dailyCorrelationHistory || []).filter(r => r && !r.isSeed);
+    const analysis = insightsEngine.analyzeCorrelation(realHistory);
     if (!analysis.hasEnoughData) {
       const current = analysis.dayCount;
       const total = analysis.requiredDays;
@@ -12046,8 +12374,8 @@ class AppUI {
               const item = b.byCategory[k];
               const pct = Math.round(item.punctualityRate * 100);
               return `
-                <div class="breakdown-row" style="display: flex; justify-content: space-between; font-size: 13px; padding: 4px 6px; background: ${PALETTE.wallCream}; border: 1px solid #e0e0e0;">
-                  <span><strong>${k}</strong> · ${item.doneCount} feitos</span>
+                <div class="breakdown-row analytics-breakdown-row">
+                  <span><strong>${escHtml(k)}</strong> · ${item.doneCount} feitos</span>
                   <span>Pontual: <strong>${pct}%</strong> · Mediana: <strong>${Math.round(item.medianLateMinutes)} min</strong></span>
                 </div>
               `;
@@ -12058,13 +12386,13 @@ class AppUI {
         <!-- Recorte por Dia da Semana -->
         <div style="margin-bottom: 12px;">
           <strong style="font-size: 13px; color: ${PALETTE.cozyPurple}; display: block; margin-bottom: 4px;">Recorte por Dia da Semana:</strong>
-          <div style="display: flex; flex-direction: column; gap: 4px;">
+          <div style="display: flex; flex-direction: column; gap: 6px;">
             ${dowKeys.map(k => {
               const item = b.byDayOfWeek[k];
               const pct = Math.round(item.punctualityRate * 100);
               return `
-                <div class="breakdown-row" style="display: flex; justify-content: space-between; font-size: 13px; padding: 4px 6px; background: ${PALETTE.wallCream}; border: 1px solid #e0e0e0;">
-                  <span><strong>${dowNames[k] || k}</strong> · ${item.doneCount} feitos</span>
+                <div class="breakdown-row analytics-breakdown-row">
+                  <span><strong>${escHtml(dowNames[k] || k)}</strong> · ${item.doneCount} feitos</span>
                   <span>Pontual: <strong>${pct}%</strong> · Mediana: <strong>${Math.round(item.medianLateMinutes)} min</strong></span>
                 </div>
               `;
@@ -12075,13 +12403,13 @@ class AppUI {
         <!-- Recorte por Faixa de Horário -->
         <div>
           <strong style="font-size: 13px; color: ${PALETTE.cozyPurple}; display: block; margin-bottom: 4px;">Recorte por Faixa de Horário:</strong>
-          <div style="display: flex; flex-direction: column; gap: 4px;">
+          <div style="display: flex; flex-direction: column; gap: 6px;">
             ${slotKeys.map(k => {
               const item = b.byTimeSlot[k];
               const pct = Math.round(item.punctualityRate * 100);
               return `
-                <div class="breakdown-row" style="display: flex; justify-content: space-between; font-size: 13px; padding: 4px 6px; background: ${PALETTE.wallCream}; border: 1px solid #e0e0e0;">
-                  <span><strong>${slotNames[k] || k}</strong> · ${item.doneCount} feitos</span>
+                <div class="breakdown-row analytics-breakdown-row">
+                  <span><strong>${escHtml(slotNames[k] || k)}</strong> · ${item.doneCount} feitos</span>
                   <span>Pontual: <strong>${pct}%</strong> · Mediana: <strong>${Math.round(item.medianLateMinutes)} min</strong></span>
                 </div>
               `;
@@ -13992,27 +14320,226 @@ class AppUI {
       }
   }
 
+  getAnalyticsPeriodDays(period) {
+    if (period === '30d') return 30;
+    if (period === '14d') return 14;
+    return 7;
+  }
+
+  getPeriodDayKeys(days) {
+    const res = [];
+    for (let i = 0; i < days; i++) {
+      res.push(this.addDaysToIso(state.dayKey, -(days - 1 - i)));
+    }
+    return res;
+  }
+
+  getRealCheckInsInPeriod(period) {
+    const days = this.getAnalyticsPeriodDays(period);
+    const startKey = this.addDaysToIso(state.dayKey, -(days - 1));
+    return (state.checkIns || []).filter(c => {
+      if (!isRealUserCheckIn(c)) return false;
+      const occ = (state.occurrences || []).find(o => o.id === c.commitmentId);
+      const dayStr = (c.actualAt && String(c.actualAt).length >= 10)
+        ? String(c.actualAt).slice(0, 10)
+        : ((occ && occ.date) ? String(occ.date).slice(0, 10) : state.dayKey);
+      return dayStr >= startKey && dayStr <= state.dayKey;
+    });
+  }
+
+  computeWellnessPeriodStats(period) {
+    const days = this.getAnalyticsPeriodDays(period);
+    const keys = this.getPeriodDayKeys(days);
+    const w = state.wellness || { waterGoalMl: 2000, sleepGoalHours: 8, daily: {} };
+    const waterGoalMl = Math.max(500, Number(w.waterGoalMl || 2000));
+    const sleepGoalHours = Math.max(4, Number(w.sleepGoalHours || 8));
+    const daily = (w.daily && typeof w.daily === 'object') ? w.daily : {};
+
+    const shortWeekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    let waterSum = 0;
+    let waterCount = 0;
+    let waterHits = 0;
+    let sleepSum = 0;
+    let sleepCount = 0;
+    let sleepHits = 0;
+
+    const series = keys.map(k => {
+      const rec = daily[k] || {};
+      const waterMl = Math.max(0, Number(rec.waterMl || 0));
+      const hasSleep = rec.sleepHours !== null && rec.sleepHours !== undefined && !isNaN(Number(rec.sleepHours));
+      const sleepHours = hasSleep ? Number(rec.sleepHours) : null;
+      if (waterMl > 0) {
+        waterSum += waterMl;
+        waterCount++;
+        if (waterMl >= waterGoalMl) waterHits++;
+      }
+      if (hasSleep) {
+        sleepSum += sleepHours;
+        sleepCount++;
+        if (sleepHours >= sleepGoalHours) sleepHits++;
+      }
+      const dObj = Clock.newDate(`${k}T12:00:00`);
+      const wdIdx = isNaN(dObj.getDay()) ? 0 : dObj.getDay();
+      return {
+        dayKey: k,
+        shortDay: k === state.dayKey ? 'Hoje' : shortWeekdays[wdIdx],
+        waterMl,
+        waterPct: Math.min(100, Math.round((waterMl / waterGoalMl) * 100)),
+        waterDone: waterMl >= waterGoalMl,
+        sleepHours,
+        sleepPct: hasSleep ? Math.min(100, Math.round((sleepHours / sleepGoalHours) * 100)) : 0,
+        sleepDone: hasSleep && sleepHours >= sleepGoalHours,
+        sleepShort: hasSleep ? (sleepHours % 1 === 0 ? `${sleepHours}h` : `${Math.floor(sleepHours)}h30`) : '—'
+      };
+    });
+
+    return {
+      waterGoalMl,
+      sleepGoalHours,
+      waterDaysLogged: waterCount,
+      avgWaterMl: waterCount > 0 ? Math.round(waterSum / waterCount) : 0,
+      waterGoalHitDays: waterHits,
+      sleepDaysLogged: sleepCount,
+      avgSleepHours: sleepCount > 0 ? Math.round((sleepSum / sleepCount) * 10) / 10 : null,
+      sleepGoalHitDays: sleepHits,
+      last7Days: series.slice(-7)
+    };
+  }
+
+  computeWeekdayPunctuality(checkIns, tol) {
+    const names = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+    const mapIdx = [6, 0, 1, 2, 3, 4, 5]; // JS getDay() 0=Dom..6=Sáb -> Seg..Dom
+    const buckets = names.map(day => ({ day, count: 0, onTime: 0, pct: 0 }));
+
+    (checkIns || []).forEach(c => {
+      const occ = (state.occurrences || []).find(o => o.id === c.commitmentId);
+      const dayStr = (c.actualAt && String(c.actualAt).length >= 10)
+        ? String(c.actualAt).slice(0, 10)
+        : ((occ && occ.date) ? String(occ.date).slice(0, 10) : state.dayKey);
+      const dt = Clock.newDate(`${dayStr}T12:00:00`);
+      const idx = mapIdx[isNaN(dt.getDay()) ? 0 : dt.getDay()];
+      buckets[idx].count++;
+      if ((Number.isFinite(c.lateMinutes) ? c.lateMinutes : 0) <= tol) {
+        buckets[idx].onTime++;
+      }
+    });
+
+    buckets.forEach(b => {
+      b.pct = b.count > 0 ? Math.round((b.onTime / b.count) * 100) : 0;
+    });
+    return buckets;
+  }
+
+  renderAnalyticsWellnessCard(period) {
+    const stats = this.computeWellnessPeriodStats(period);
+    const habitsCompleted = (state.habits || []).filter(h => h.completed).length;
+    const habitsTotal = (state.habits || []).length;
+    const habitsPct = habitsTotal > 0 ? Math.round((habitsCompleted / habitsTotal) * 100) : 0;
+
+    let allStepsTotal = 0;
+    let allStepsDone = 0;
+    (state.goals || []).forEach(g => {
+      const active = (g.steps || []).filter(s => !s.archived);
+      allStepsTotal += active.length;
+      allStepsDone += active.filter(s => Boolean(s.doneAt)).length;
+    });
+    const stepsPct = allStepsTotal > 0 ? Math.round((allStepsDone / allStepsTotal) * 100) : 0;
+    const realFishEarned = (state.rewardEvents || []).reduce((acc, ev) => acc + (ev.fish || 0), 0);
+
+    const waterBars = stats.last7Days.map(d => {
+      const valText = d.waterMl > 0 ? (d.waterMl >= 1000 ? `${(d.waterMl / 1000).toFixed(1)}L` : `${d.waterMl}`) : '—';
+      return `
+        <div class="analytics-mini-col">
+          <span class="analytics-mini-val">${valText}</span>
+          <div class="analytics-mini-track">
+            <div class="analytics-mini-fill water ${d.waterDone ? 'is-done' : ''}" style="height: ${d.waterMl > 0 ? Math.max(8, d.waterPct) : 0}%;"></div>
+          </div>
+          <span class="analytics-mini-day ${d.dayKey === state.dayKey ? 'is-today' : ''}">${escHtml(d.shortDay)}</span>
+        </div>
+      `;
+    }).join('');
+
+    const sleepBars = stats.last7Days.map(d => {
+      const warn = d.sleepHours !== null && d.sleepHours < 6;
+      return `
+        <div class="analytics-mini-col">
+          <span class="analytics-mini-val">${escHtml(d.sleepShort)}</span>
+          <div class="analytics-mini-track">
+            <div class="analytics-mini-fill sleep ${d.sleepDone ? 'is-done' : (warn ? 'is-warn' : '')}" style="height: ${d.sleepHours !== null ? Math.max(8, d.sleepPct) : 0}%;"></div>
+          </div>
+          <span class="analytics-mini-day ${d.dayKey === state.dayKey ? 'is-today' : ''}">${escHtml(d.shortDay)}</span>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="pixel-card" id="card-analytics-wellness">
+        <h4>💧 Água, Sono & Rotina · últimos 7 dias</h4>
+
+        <div class="analytics-mini-chart" style="margin-top: 8px;">
+          <div class="analytics-mini-head">
+            <span class="analytics-mini-title">💧 Hidratação</span>
+            <span class="analytics-mini-meta">${stats.waterDaysLogged > 0 ? `Média ${stats.avgWaterMl} ml · Meta batida ${stats.waterGoalHitDays}d` : 'Sem registros no período'}</span>
+          </div>
+          <div class="analytics-mini-bars">${waterBars}</div>
+        </div>
+
+        <div class="wellness-divider" style="margin: 12px 0;"></div>
+
+        <div class="analytics-mini-chart">
+          <div class="analytics-mini-head">
+            <span class="analytics-mini-title">🌙 Sono</span>
+            <span class="analytics-mini-meta">${stats.sleepDaysLogged > 0 ? `Média ${this.formatSleepHours(stats.avgSleepHours)} · Meta batida ${stats.sleepGoalHitDays}d` : 'Sem registros no período'}</span>
+          </div>
+          <div class="analytics-mini-bars">${sleepBars}</div>
+        </div>
+
+        <div class="wellness-divider" style="margin: 12px 0;"></div>
+
+        <div class="analytics-progress-list">
+          <div class="analytics-progress-item">
+            <div class="analytics-progress-top">
+              <span>🌱 Hábitos de hoje</span>
+              <span class="wellness-stat">${habitsCompleted} de ${habitsTotal} · ${habitsPct}%</span>
+            </div>
+            <div class="analytics-progress-bar">
+              <div class="analytics-progress-fill" style="width: ${habitsPct}%; background: ${PALETTE.leafGreen};"></div>
+            </div>
+          </div>
+          <div class="analytics-progress-item">
+            <div class="analytics-progress-top">
+              <span>🎯 Passos de metas concluídos</span>
+              <span class="wellness-stat">${allStepsDone} de ${allStepsTotal} · ${stepsPct}%</span>
+            </div>
+            <div class="analytics-progress-bar">
+              <div class="analytics-progress-fill" style="width: ${stepsPct}%; background: ${PALETTE.cozyPurple};"></div>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: ${PALETTE.grayDark}; padding-top: 2px;">
+            <span>🐟 Economia do período: <strong style="color: ${PALETTE.ink};">+${realFishEarned} peixinhos</strong></span>
+            <span>🧶 Dourados: <strong style="color: ${PALETTE.ink};">${state.currencies.novelosDourados}</strong></span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   renderTabInsights() {
     const period = state.analyticsPeriod || '7d';
     const daysLabel = period === '30d' ? '30 Dias' : (period === '14d' ? '14 Dias' : '7 Dias');
     const tol = (state.commitmentsConfig && state.commitmentsConfig.punctuality) ? state.commitmentsConfig.punctuality.toleranceMinutes : 10;
 
-    // Cálculos reais baseados apenas nos check-ins registrados pela usuária
-    const realCheckIns = (state.checkIns || []).filter(isRealUserCheckIn);
+    // Cálculos 100% reais filtrados pelo período selecionado
+    const realCheckIns = this.getRealCheckInsInPeriod(period);
     const dataPoints = realCheckIns.map(c => Number.isFinite(c.lateMinutes) ? c.lateMinutes : 0);
     const onTimeCount = dataPoints.filter(d => d <= tol).length;
     const onTimePct = dataPoints.length > 0 ? Math.round((onTimeCount / dataPoints.length) * 100) : 0;
     const sorted = [...dataPoints].sort((a, b) => a - b);
     const medianDelay = sorted.length > 0 ? sorted[Math.floor(sorted.length / 2)] : 0;
-    const habitsCompleted = state.habits.filter(h => h.completed).length;
-    const habitsPct = state.habits.length > 0 ? Math.round((habitsCompleted / state.habits.length) * 100) : 0;
-    const realFishEarned = (state.rewardEvents || []).reduce((acc, ev) => acc + (ev.fish || 0), 0);
     const isTargetMet = dataPoints.length > 0 && medianDelay <= state.overcomingTargetMin;
+    const wellnessStats = this.computeWellnessPeriodStats(period);
 
     this.contentEl.innerHTML = `
-      <!-- Resumo Real de Chegadas e Atrasos -->
-      ${this.renderDailyPunctualityCard()}
-
       <!-- Seletor de Período -->
       <div class="analytics-period-bar">
         <button class="period-pill ${period === '7d' ? 'active' : ''}" onclick="window.app.setAnalyticsPeriod('7d')">7 Dias</button>
@@ -14020,60 +14547,68 @@ class AppUI {
         <button class="period-pill ${period === '30d' ? 'active' : ''}" onclick="window.app.setAnalyticsPeriod('30d')">30 Dias</button>
       </div>
 
-      <!-- Card de Replanejamento e Calibração -->
-      ${this.renderReplanCard()}
-      ${this.renderCalibrationCard()}
-      ${this.renderCorrelationInsightCard()}
-      ${this.renderWeeklyLogCard()}
-      ${this.renderDelayBreakdownCard()}
-
-      <!-- Grid de Indicadores Reais -->
+      <!-- Grid 2x2 de Indicadores Reais -->
       <div class="analytics-stat-grid">
         <div class="stat-pill-card">
-          <span class="stat-pill-title">TAXA NO PRAZO</span>
+          <span class="stat-pill-title">⏱️ Taxa no Prazo</span>
           <span class="stat-pill-value">${dataPoints.length > 0 ? onTimePct + '%' : '—'}</span>
-          <span class="stat-pill-sub">${dataPoints.length > 0 ? `${onTimeCount} de ${dataPoints.length} chegadas no prazo` : 'Sem chegadas registradas'}</span>
+          <span class="stat-pill-sub">${dataPoints.length > 0 ? `${onTimeCount} de ${dataPoints.length} no prazo` : 'Sem chegadas ainda'}</span>
         </div>
         <div class="stat-pill-card">
-          <span class="stat-pill-title">MEDIANA DE ATRASO</span>
-          <span class="stat-pill-value" style="color: ${medianDelay <= tol ? PALETTE.leafGreen : PALETTE.alertRed};">${dataPoints.length > 0 ? medianDelay + ' min' : '—'}</span>
-          <span class="stat-pill-sub">Tolerância: até ${tol} min</span>
+          <span class="stat-pill-title">📉 Mediana de Atraso</span>
+          <span class="stat-pill-value" style="color: ${dataPoints.length === 0 ? PALETTE.ink : (medianDelay <= tol ? PALETTE.leafGreen : PALETTE.alertRed)};">${dataPoints.length > 0 ? (medianDelay > 0 ? '+' + medianDelay + ' min' : medianDelay + ' min') : '—'}</span>
+          <span class="stat-pill-sub">Tolerância até ${tol} min</span>
         </div>
         <div class="stat-pill-card">
-          <span class="stat-pill-title">CONSISTÊNCIA HÁBITOS</span>
-          <span class="stat-pill-value" style="color: ${PALETTE.cozyPurple};">${habitsPct}%</span>
-          <span class="stat-pill-sub">${habitsCompleted}/${state.habits.length} cumpridos hoje</span>
+          <span class="stat-pill-title">💧 Média de Água</span>
+          <span class="stat-pill-value" style="color: #0284C7;">${wellnessStats.waterDaysLogged > 0 ? wellnessStats.avgWaterMl + ' ml' : '—'}</span>
+          <span class="stat-pill-sub">${wellnessStats.waterDaysLogged > 0 ? `${wellnessStats.waterGoalHitDays} de ${wellnessStats.waterDaysLogged} dias na meta` : `Meta ${wellnessStats.waterGoalMl} ml`}</span>
         </div>
         <div class="stat-pill-card">
-          <span class="stat-pill-title">ECONOMIA DO PERÍODO</span>
-          <span class="stat-pill-value" style="color: ${PALETTE.goldenYarn};">+${realFishEarned}🐟</span>
-          <span class="stat-pill-sub">${state.currencies.novelosDourados} 🧶 Dourados</span>
+          <span class="stat-pill-title">🌙 Média de Sono</span>
+          <span class="stat-pill-value" style="color: ${PALETTE.cozyPurple};">${wellnessStats.avgSleepHours !== null ? this.formatSleepHours(wellnessStats.avgSleepHours) : '—'}</span>
+          <span class="stat-pill-sub">${wellnessStats.sleepDaysLogged > 0 ? `${wellnessStats.sleepGoalHitDays} de ${wellnessStats.sleepDaysLogged} noites na meta` : `Meta ${wellnessStats.sleepGoalHours}h`}</span>
         </div>
       </div>
+
+      <!-- Resumo Real de Chegadas e Atrasos de Hoje -->
+      ${this.renderDailyPunctualityCard()}
+
+      <!-- Painel Consolidado de Água, Sono e Rotina -->
+      ${this.renderAnalyticsWellnessCard(period)}
+
+      <!-- Humor Registrado -->
+      ${this.renderMoodCardHtml()}
 
       <!-- Gráfico "O Fio" (Curva de Atraso e Pontualidade) -->
       <div class="pixel-card">
         <div class="flex-row space-between">
           <h4>📈 O Fio · Curva de Atraso · ${daysLabel}</h4>
-          <span style="font-size: 13px; font-weight: 700; color: ${PALETTE.leafGreen};">Linha verde: 5 min</span>
+          <span style="font-size: 12.5px; font-weight: 700; color: ${PALETTE.leafGreen};">Meta até ${state.overcomingTargetMin} min</span>
         </div>
-        <p style="font-size: 13px; color: ${PALETTE.grayDark}; margin: 4px 0 8px 0;">Nós no fio representam cada dia. Abaixo da linha verde = feito no prazo!</p>
-        <canvas id="delay-chart" class="delay-graph-canvas"></canvas>
+        <p style="font-size: 12.5px; color: ${PALETTE.grayDark}; margin: 4px 0 8px 0;">Cada ponto é uma chegada real. Abaixo da linha verde você chegou dentro da meta.</p>
+        ${dataPoints.length === 0
+          ? `<div class="analytics-chart-empty">Registre chegadas nos compromissos para desenhar a curva real do seu fio.</div>`
+          : `<canvas id="delay-chart" class="delay-graph-canvas"></canvas>`
+        }
       </div>
 
-      <!-- Novo Gráfico: Pontualidade por Dia da Semana -->
+      <!-- Gráfico Real: Pontualidade por Dia da Semana -->
       <div class="pixel-card">
         <h4>📊 Pontualidade por Dia da Semana</h4>
-        <p style="font-size: 13px; color: ${PALETTE.grayDark}; margin: 4px 0 8px 0;">Taxa de sucesso histórico em cada dia da semana:</p>
-        <canvas id="weekly-bar-chart" class="analytics-bar-canvas"></canvas>
+        <p style="font-size: 12.5px; color: ${PALETTE.grayDark}; margin: 4px 0 8px 0;">Taxa real de chegadas dentro da tolerância em cada dia da semana:</p>
+        ${dataPoints.length === 0
+          ? `<div class="analytics-chart-empty">Sem dados suficientes neste período de ${daysLabel.toLowerCase()}. Marque suas chegadas para liberar o comparativo semanal.</div>`
+          : `<canvas id="weekly-bar-chart" class="analytics-bar-canvas"></canvas>`
+        }
       </div>
 
-      <!-- Mapa de Horários Críticos (Heatmap de Rotina) -->
+      <!-- Mapa de Horários Críticos -->
       <div class="pixel-card">
         <h4>⏰ Horários Críticos do Dia</h4>
-        <p style="font-size: 13px; color: ${PALETTE.grayDark}; margin-bottom: 6px;">Onde você é mais pontual vs onde ocorrem atrasos:</p>
+        <p style="font-size: 12.5px; color: ${PALETTE.grayDark}; margin-bottom: 8px;">Onde você mantém mais pontualidade versus onde atrasa mais:</p>
         ${realCheckIns.length === 0 ? `
-          <span style="font-size: 12.5px; color: ${PALETTE.grayDark};">Registre chegadas nos compromissos para ver seus horários com mais atrasos.</span>
+          <div class="analytics-chart-empty">Registre chegadas nos compromissos para descobrir seus horários críticos.</div>
         ` : `
           <div class="heatmap-list">
             ${[
@@ -14096,7 +14631,7 @@ class AppUI {
                     <div class="heatmap-fill" style="width: ${pct}%; background: ${slot.color};"></div>
                   </div>
                   <span class="heatmap-val">${items.length > 0 ? pct + '%' : '—'}</span>
-                  <span style="font-size: 11px; color: ${PALETTE.grayDark}; width: 80px;">${items.length > 0 ? 'Méd: ' + avg + ' min' : 'Sem dados'}</span>
+                  <span style="font-size: 11px; color: ${PALETTE.grayDark}; text-align: right;">${items.length > 0 ? 'Méd ' + avg + 'm' : 'Sem dados'}</span>
                 </div>
               `;
             }).join('')}
@@ -14107,43 +14642,34 @@ class AppUI {
       <!-- Desafio de Superação de Atraso -->
       <div class="pixel-card cream">
         <div class="flex-row space-between">
-          <h4>🎯 Meta de Superação da Usuária</h4>
-          <span style="font-size: 13px; font-weight: 700; color: ${isTargetMet ? PALETTE.leafGreen : PALETTE.orangeShadow};">
-            ${isTargetMet ? 'METAS SUPERADA! 🎉' : 'EM PROGRESSO'}
+          <h4>🎯 Meta de Superação de Atraso</h4>
+          <span style="font-size: 12.5px; font-weight: 700; color: ${dataPoints.length === 0 ? PALETTE.grayDark : (isTargetMet ? PALETTE.leafGreen : PALETTE.orangeShadow)};">
+            ${dataPoints.length === 0 ? 'AGUARDANDO DADOS' : (isTargetMet ? 'META SUPERADA! 🎉' : 'EM PROGRESSO')}
           </span>
         </div>
-        <p style="font-size: 14px; margin: 6px 0;">
-          Sua meta: Manter o atraso mediano abaixo de <strong>${state.overcomingTargetMin} min</strong>.
-          Seu atraso atual é <strong>${medianDelay} min</strong>!
+        <p style="font-size: 13.5px; margin: 6px 0; line-height: 1.4;">
+          ${dataPoints.length === 0
+            ? `Sua meta atual é manter a mediana de atraso até <strong>${state.overcomingTargetMin} min</strong>.`
+            : `Sua meta: até <strong>${state.overcomingTargetMin} min</strong>. Mediana real no período: <strong>${medianDelay} min</strong>.`
+          }
         </p>
-        <div class="flex-row" style="margin-top: 6px;">
-          <span style="font-size: 13px;">Ajustar meta:</span>
-          <input type="number" id="input-overcoming" class="pixel-input" value="${state.overcomingTargetMin}" style="width: 80px;" min="1" max="60">
-          <button class="pixel-btn btn-sm btn-green" onclick="window.app.setOvercomingTarget(document.getElementById('input-overcoming').value)">Definir Meta</button>
+        <div class="analytics-target-row">
+          <input type="number" id="input-overcoming" class="pixel-input" value="${state.overcomingTargetMin}" min="1" max="60" aria-label="Meta de atraso em minutos">
+          <button class="pixel-btn btn-sm btn-green" style="min-height: 44px; width: 100%;" onclick="window.app.setOvercomingTarget(document.getElementById('input-overcoming').value)">Definir Meta de Atraso</button>
         </div>
       </div>
 
-      <!-- Memória do Celular & Privacidade -->
-      <div class="pixel-card">
-        <h4>💾 Memória do Celular & Privacidade</h4>
-        <p style="font-size: 13px; color: ${PALETTE.grayDark}; margin-bottom: 8px;">
-          <strong>100% Offline e Seguro:</strong> Todos os seus dados como rotina, hábitos, metas, novelos e bloqueios ficam salvos diretamente na memória do seu celular. Não depende de Supabase nem internet para lembrar do seu progresso!
-        </p>
-        <div class="flex-row" style="flex-wrap: wrap; gap: 8px;">
-          <button class="pixel-btn btn-sm btn-pink" onclick="window.app.exportJsonBackup()">Exportar Backup</button>
-          <button class="pixel-btn btn-sm btn-purple" onclick="window.app.triggerImportBackup()">Importar Backup</button>
-          <button class="pixel-btn btn-sm btn-red" onclick="window.clearDeviceStorageAndReset()">Limpar Memória</button>
-          <input type="file" id="json-backup-input" style="display: none;" accept=".json" onchange="window.app.importJsonBackup(event)">
-        </div>
-      </div>
-
-      <!-- Relatório Beta Local Seguro (Fase 6) -->
-      ${this.renderBetaReportCard()}
+      <!-- Insights Avançados & Cartas -->
+      ${this.renderReplanCard()}
+      ${this.renderCalibrationCard()}
+      ${this.renderWeeklyLogCard()}
+      ${this.renderDelayBreakdownCard()}
+      ${this.renderCorrelationInsightCard()}
     `;
 
     setTimeout(() => {
       this.drawDelayChart(period);
-      this.drawWeeklyBarChart();
+      this.drawWeeklyBarChart(period);
     }, 50);
   }
 
@@ -14151,92 +14677,169 @@ class AppUI {
     const canvas = document.getElementById('delay-chart');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const rect = canvas.parentElement.getBoundingClientRect();
-    canvas.width = Math.max(300, rect.width - 28);
-    canvas.height = 120;
+    const parent = canvas.parentElement;
+    const rect = parent && typeof parent.getBoundingClientRect === 'function' ? parent.getBoundingClientRect() : { width: 320 };
+    const cssW = Math.max(280, Math.round((rect.width || 320) - 28));
+    const cssH = 156;
+    const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? Math.min(window.devicePixelRatio, 2) : 1;
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    if (canvas.style) {
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+    }
+    if (typeof ctx.scale === 'function') ctx.scale(dpr, dpr);
 
-    ctx.fillStyle = '#fff8f0';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const isDark = Boolean(state.darkMode);
+    const bgColor = isDark ? '#1B162A' : '#FAF7F2';
+    const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(24,20,37,0.08)';
+    const textColor = isDark ? '#B5AAC7' : '#6B6278';
 
-    // Linha guia verde de tolerância (5 min)
-    const zeroY = 65;
-    const tolY = zeroY - (5 * 3);
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    const points = this.getRealCheckInsInPeriod(period).map(c => Number.isFinite(c.lateMinutes) ? c.lateMinutes : 0);
+    if (points.length === 0) return;
+
+    const target = Number(state.overcomingTargetMin || 10);
+    const minVal = Math.min(-5, Math.min(...points) - 4);
+    const maxVal = Math.max(target + 8, Math.max(...points) + 6);
+    const padL = 36;
+    const padR = 16;
+    const padT = 18;
+    const padB = 22;
+    const plotW = cssW - padL - padR;
+    const plotH = cssH - padT - padB;
+    const valToY = (v) => padT + ((maxVal - v) / Math.max(1, maxVal - minVal)) * plotH;
+
+    // Linhas de grade horizontais
+    ctx.strokeStyle = gridColor;
+    ctx.lineWidth = 1;
+    ctx.fillStyle = textColor;
+    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    [maxVal, Math.round((maxVal + minVal) / 2), 0, minVal].forEach(tick => {
+      const y = Math.round(valToY(tick)) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(cssW - padR, y);
+      ctx.stroke();
+      ctx.fillText(`${tick > 0 ? '+' + tick : tick}m`, padL - 5, y + 3);
+    });
+
+    // Linha de meta (tolerância)
+    const tolY = Math.round(valToY(target)) + 0.5;
     ctx.strokeStyle = PALETTE.leafGreen;
     ctx.lineWidth = 2;
-    ctx.setLineDash([4, 4]);
+    if (typeof ctx.setLineDash === 'function') ctx.setLineDash([5, 4]);
     ctx.beginPath();
-    ctx.moveTo(0, tolY);
-    ctx.lineTo(canvas.width, tolY);
+    ctx.moveTo(padL, tolY);
+    ctx.lineTo(cssW - padR, tolY);
     ctx.stroke();
-    ctx.setLineDash([]);
+    if (typeof ctx.setLineDash === 'function') ctx.setLineDash([]);
 
-    const points = (state.checkIns || []).filter(isRealUserCheckIn).map(c => Number.isFinite(c.lateMinutes) ? c.lateMinutes : 0);
-    if (points.length === 0) {
-      ctx.fillStyle = PALETTE.grayDark;
-      ctx.font = '13px sans-serif';
-      ctx.fillText('Registre chegadas para desenhar seu fio real.', 14, 42);
-      return;
+    const stepX = points.length > 1 ? (plotW / (points.length - 1)) : 0;
+    const coords = points.map((val, i) => ({
+      x: points.length === 1 ? (padL + plotW / 2) : (padL + i * stepX),
+      y: valToY(val),
+      val
+    }));
+
+    // Área suave abaixo da curva
+    if (coords.length > 1) {
+      ctx.fillStyle = isDark ? 'rgba(240, 148, 158, 0.14)' : 'rgba(223, 143, 73, 0.14)';
+      ctx.beginPath();
+      ctx.moveTo(coords[0].x, padT + plotH);
+      coords.forEach(p => ctx.lineTo(p.x, p.y));
+      ctx.lineTo(coords[coords.length - 1].x, padT + plotH);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#DF8F49';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      coords.forEach((p, idx) => {
+        if (idx === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.stroke();
     }
-    const stepX = (canvas.width - 36) / Math.max(1, points.length - 1);
 
-    // Desenha o Fio de Lã Rosa
-    ctx.strokeStyle = PALETTE.yarnPinkDark;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    points.forEach((val, i) => {
-      const x = 18 + i * stepX;
-      const y = zeroY - (val * 3);
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-
-    // Nós de Lã nos dias
-    points.forEach((val, i) => {
-      const x = 18 + i * stepX;
-      const y = zeroY - (val * 3);
-      ctx.fillStyle = PALETTE.ink;
-      ctx.fillRect(x - 5, y - 5, 10, 10);
-      ctx.fillStyle = (val <= 5) ? PALETTE.leafGreen : PALETTE.yarnPink;
-      ctx.fillRect(x - 3, y - 3, 6, 6);
+    // Pontos reais
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 10px "JetBrains Mono", monospace';
+    coords.forEach(p => {
+      const ok = p.val <= target;
+      ctx.fillStyle = isDark ? '#F4EFE6' : '#181425';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = ok ? PALETTE.leafGreen : PALETTE.alertRed;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = isDark ? '#F4EFE6' : '#181425';
+      ctx.fillText(`${p.val > 0 ? '+' + p.val : p.val}m`, p.x, Math.max(11, p.y - 8));
     });
   }
 
-  drawWeeklyBarChart() {
+  drawWeeklyBarChart(period = '7d') {
     const canvas = document.getElementById('weekly-bar-chart');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const rect = canvas.parentElement.getBoundingClientRect();
-    canvas.width = Math.max(300, rect.width - 28);
-    canvas.height = 120;
+    const parent = canvas.parentElement;
+    const rect = parent && typeof parent.getBoundingClientRect === 'function' ? parent.getBoundingClientRect() : { width: 320 };
+    const cssW = Math.max(280, Math.round((rect.width || 320) - 28));
+    const cssH = 156;
+    const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? Math.min(window.devicePixelRatio, 2) : 1;
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    if (canvas.style) {
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+    }
+    if (typeof ctx.scale === 'function') ctx.scale(dpr, dpr);
 
-    ctx.fillStyle = '#fff8f0';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const isDark = Boolean(state.darkMode);
+    ctx.fillStyle = isDark ? '#1B162A' : '#FAF7F2';
+    ctx.fillRect(0, 0, cssW, cssH);
 
-    const days = state.analyticsData.weeklyDays;
-    const barWidth = Math.floor((canvas.width - 40) / days.length);
-    const chartHeight = 80;
-    const startY = 95;
+    const tol = (state.commitmentsConfig && state.commitmentsConfig.punctuality) ? state.commitmentsConfig.punctuality.toleranceMinutes : 10;
+    const days = this.computeWeekdayPunctuality(this.getRealCheckInsInPeriod(period), tol);
+    const padX = 14;
+    const slotW = (cssW - padX * 2) / days.length;
+    const chartHeight = 92;
+    const startY = 122;
 
     days.forEach((d, i) => {
-      const x = 20 + i * barWidth;
-      const barH = Math.round((d.pct / 100) * chartHeight);
-      const y = startY - barH;
+      const barW = Math.min(28, Math.max(14, Math.floor(slotW * 0.56)));
+      const cx = padX + i * slotW + slotW / 2;
+      const x = Math.round(cx - barW / 2);
 
-      // Barra com contorno 8-bit
-      ctx.fillStyle = PALETTE.ink;
-      ctx.fillRect(x + 4, y - 2, barWidth - 8, barH + 2);
+      // Trilho de fundo da barra
+      ctx.fillStyle = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(24,20,37,0.06)';
+      ctx.fillRect(x, startY - chartHeight, barW, chartHeight);
 
-      ctx.fillStyle = d.pct >= 85 ? PALETTE.leafGreen : (d.pct >= 75 ? PALETTE.orange : PALETTE.alertRed);
-      ctx.fillRect(x + 5, y - 1, barWidth - 10, barH);
+      if (d.count > 0) {
+        const barH = Math.max(6, Math.round((d.pct / 100) * chartHeight));
+        const y = startY - barH;
+        ctx.fillStyle = d.pct >= 80 ? PALETTE.leafGreen : (d.pct >= 50 ? PALETTE.orange : PALETTE.alertRed);
+        ctx.fillRect(x, y, barW, barH);
+        ctx.fillStyle = isDark ? '#F4EFE6' : '#181425';
+        ctx.font = 'bold 10.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${d.pct}%`, cx, Math.max(12, y - 6));
+      } else {
+        ctx.fillStyle = isDark ? '#6D6285' : '#9E95AB';
+        ctx.font = '10.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('—', cx, startY - 8);
+      }
 
-      // Rótulo do dia
-      ctx.fillStyle = PALETTE.ink;
-      ctx.font = '12px "Pixelify Sans", monospace';
+      ctx.fillStyle = isDark ? '#B5AAC7' : '#4A4358';
+      ctx.font = 'bold 11px Nunito, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(d.day, x + barWidth / 2, startY + 16);
-
-      // Porcentagem no topo da barra
-      ctx.fillText(`${d.pct}%`, x + barWidth / 2, y - 6);
+      ctx.fillText(d.day, cx, startY + 20);
     });
   }
 
@@ -16915,75 +17518,97 @@ class AppUI {
     this.renderActiveTab();
   }
 
+  renderTabAjustes() {
+    this.contentEl.innerHTML = `
+      <div class="pixel-card cream">
+        <div class="mobile-stack-card">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 24px; flex-shrink: 0;">📝</span>
+            <div style="flex: 1; min-width: 0;">
+              <strong style="font-size: 15px; display: block;">Briefing Mensal · Rotina & Metas</strong>
+              <span style="font-size: 12px; color: ${PALETTE.grayDark};">Último: ${escHtml(state.briefing.lastCompletedDate || '')} · Planeje ou edite sua rotina</span>
+            </div>
+          </div>
+          <button class="pixel-btn btn-sm btn-purple" style="width: 100%; margin-top: 6px; min-height: 44px;" onclick="window.app.startBriefing()">
+            📝 ${state.briefing.hasDoneOnce ? 'Editar Briefing Mensal' : 'Fazer Briefing Mensal'}
+          </button>
+        </div>
+      </div>
+
+      <div class="pixel-card cream">
+        <div class="flex-row space-between" style="align-items: center; margin-bottom: 6px;">
+          <div style="flex: 1; min-width: 0;">
+            <h4 style="margin-bottom: 2px;">🔔 Lembretes Reais & Acessibilidade</h4>
+            <span style="font-size: 12px; color: ${PALETTE.grayDark};">A gatinha avisa no celular quando chegar o horário do compromisso</span>
+          </div>
+          <button class="pixel-btn btn-sm ${state.notificationsEnabled ? 'btn-green' : 'btn-purple'}" onclick="window.app.requestRealReminders()">
+            ${state.notificationsEnabled ? '🔔 Ativo ✓' : 'Ativar Avisos 🔔'}
+          </button>
+        </div>
+        ${this.renderNotifDiagnosticsHtml()}
+        <div class="flex-row" style="margin-top: 8px; gap: 6px; flex-wrap: wrap;">
+          <button class="pixel-btn btn-sm ${state.darkMode ? 'btn-gold' : 'btn-secondary'}" onclick="window.app.toggleDarkMode()">
+            ${state.darkMode ? '☀️ Tema Claro' : '🌙 Modo Noturno'}
+          </button>
+          <button class="pixel-btn btn-sm ${state.largeFont ? 'btn-gold' : 'btn-secondary'}" onclick="window.app.toggleLargeFont()">
+            ${state.largeFont ? 'A- Fonte Normal' : 'A+ Fonte Ampliada'}
+          </button>
+          <button class="pixel-btn btn-sm btn-pink" onclick="window.app.sendTestNotification()">
+            🐾 Testar Lembrete Agora
+          </button>
+        </div>
+      </div>
+
+      <div class="pixel-card cream">
+        <h4>😴 Modo Descanso</h4>
+        <p style="font-size: 13px; color: ${PALETTE.grayDark};">Pausa o tempo das metas, sequências e humor sem perda para dias de folga.</p>
+        <button class="pixel-btn btn-sm btn-purple" style="margin-top: 8px; width: 100%; min-height: 44px;" onclick="window.app.toggleRestMode()">
+          ${state.cat.isRestMode ? 'Desativar Modo Descanso' : 'Ativar Modo Descanso'}
+        </button>
+      </div>
+
+      <div class="pixel-card">
+        <h4>💾 Memória do Celular & Privacidade</h4>
+        <p style="font-size: 13px; color: ${PALETTE.grayDark}; margin-bottom: 10px;">
+          <strong>100% Offline e Seguro:</strong> Seus compromissos, hábitos, metas, hidratação, sono e bloqueios ficam salvos na memória local do aparelho.
+        </p>
+        <div class="flex-row" style="flex-wrap: wrap; gap: 8px;">
+          <button class="pixel-btn btn-sm btn-pink" onclick="window.app.exportJsonBackup()">Exportar Backup</button>
+          <button class="pixel-btn btn-sm btn-purple" onclick="window.app.triggerImportBackup()">Importar Backup</button>
+          <button class="pixel-btn btn-sm btn-red" onclick="window.clearDeviceStorageAndReset()">Limpar Memória</button>
+          <input type="file" id="json-backup-input" style="display: none;" accept=".json" onchange="window.app.importJsonBackup(event)">
+        </div>
+      </div>
+
+      ${this.renderBetaReportCard()}
+    `;
+  }
+
   renderTabMais() {
     const sub = state.maisSubTab || 'insights';
     if (sub === 'conversa') {
       this.renderTabConversa();
     } else if (sub === 'foco') {
       this.renderTabFoco();
+    } else if (sub === 'ajustes') {
+      this.renderTabAjustes();
     } else {
       this.renderTabInsights();
-      const moodSummaryCardHtml = this.renderMoodCardHtml();
-      const extraMaisHtml = `
-        <div class="pixel-card cream" style="margin-bottom: 10px;">
-          <div class="mobile-stack-card">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <span style="font-size: 24px; flex-shrink: 0;">📝</span>
-              <div style="flex: 1; min-width: 0;">
-                <strong style="font-size: 15px; display: block;">Briefing Mensal · Rotina & Metas</strong>
-                <span style="font-size: 12px; color: ${PALETTE.grayDark};">Último: ${state.briefing.lastCompletedDate} · Planeje ou edite sua rotina</span>
-              </div>
-            </div>
-            <button class="pixel-btn btn-sm btn-purple" style="width: 100%; margin-top: 4px;" onclick="window.app.startBriefing()">
-              📝 ${state.briefing.hasDoneOnce ? 'Editar Briefing Mensal' : 'Fazer Briefing Mensal'}
-            </button>
-          </div>
-        </div>
-        ${moodSummaryCardHtml}
-        <div class="pixel-card cream" style="margin-bottom: 10px;">
-          <div class="flex-row space-between" style="align-items: center;">
-            <div>
-              <h4 style="margin-bottom: 2px;">🔔 Lembretes Reais & Acessibilidade</h4>
-              <span style="font-size: 12px; color: ${PALETTE.grayDark};">A gatinha avisa no celular quando chegar o horário do compromisso</span>
-            </div>
-            <button class="pixel-btn btn-sm ${state.notificationsEnabled ? 'btn-green' : 'btn-purple'}" onclick="window.app.requestRealReminders()">
-              ${state.notificationsEnabled ? '🔔 Ativo ✓' : 'Ativar Avisos 🔔'}
-            </button>
-          </div>
-          ${this.renderNotifDiagnosticsHtml()}
-          <div class="flex-row" style="margin-top: 8px; gap: 6px; flex-wrap: wrap;">
-            <button class="pixel-btn btn-sm ${state.darkMode ? 'btn-gold' : 'btn-secondary'}" onclick="window.app.toggleDarkMode()">
-              ${state.darkMode ? '☀️ Tema Claro' : '🌙 Modo Noturno'}
-            </button>
-            <button class="pixel-btn btn-sm ${state.largeFont ? 'btn-gold' : 'btn-secondary'}" onclick="window.app.toggleLargeFont()">
-              ${state.largeFont ? 'A- Fonte Normal' : 'A+ Fonte Ampliada'}
-            </button>
-            <button class="pixel-btn btn-sm btn-pink" onclick="window.app.sendTestNotification()">
-              🐾 Testar Lembrete Agora
-            </button>
-          </div>
-        </div>
-        <div class="pixel-card cream" style="margin-bottom: 10px;">
-          <h4>😴 Modo Descanso</h4>
-          <p style="font-size: 13px; color: ${PALETTE.grayDark};">Pausa o tempo das metas, sequências e humor sem perda para dias de folga.</p>
-          <button class="pixel-btn btn-sm btn-purple" style="margin-top: 8px;" onclick="window.app.toggleRestMode()">
-            ${state.cat.isRestMode ? 'Desativar Modo Descanso' : 'Ativar Modo Descanso'}
-          </button>
-        </div>
-      `;
-      this.contentEl.insertAdjacentHTML('afterbegin', extraMaisHtml);
     }
 
     const subNavHtml = `
-      <div class="subnav-pills-bar" style="margin-bottom: 10px;">
+      <div class="subnav-pills-bar mais-4" style="margin-bottom: 10px;">
         <button class="subnav-pill-btn ${sub === 'insights' ? 'active' : ''}" onclick="window.app.setMaisSubTab('insights')">
-          📈 O Fio & Briefing
+          📊 Analytics
+        </button>
+        <button class="subnav-pill-btn ${sub === 'ajustes' ? 'active' : ''}" onclick="window.app.setMaisSubTab('ajustes')">
+          ⚙️ Ajustes
         </button>
         <button class="subnav-pill-btn ${sub === 'conversa' ? 'active' : ''}" onclick="window.app.setMaisSubTab('conversa')">
-          💬 Chat Gatinha
+          💬 Chat
         </button>
         <button class="subnav-pill-btn ${sub === 'foco' ? 'active' : ''}" onclick="window.app.setMaisSubTab('foco')">
-          🛡️ Apps Trancados
+          🛡️ Apps
         </button>
       </div>
     `;
@@ -17584,7 +18209,7 @@ class AppUI {
   }
 
   async checkAppUpdate() {
-    const APP_VERSION = '3.9.1';
+    const APP_VERSION = '3.10.0';
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     try {
       const res = await fetch('https://api.github.com/repos/MarxPao/cat-line/releases/latest', { cache: 'no-store' });
