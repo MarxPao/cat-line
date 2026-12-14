@@ -1045,6 +1045,39 @@ function extractArrivalHHMM(occ, checkIn) {
   return (occ && occ.time) || '12:00';
 }
 
+const CAT_COMPANION_PROMPTS = {
+  sleep: {
+    kind: 'sleep',
+    question: 'Miau! Como você dormiu hoje?',
+    options: [
+      { id: 'mal', emoji: '😴', label: 'Mal', reply: 'Tudo bem ir bem devagarinho hoje. Estou com você!' },
+      { id: 'pouco', emoji: '🥱', label: 'Pouco', reply: 'Vamos cuidar só do essencial e descansar depois!' },
+      { id: 'ok', emoji: '😐', label: 'Ok', reply: 'Um passo de cada vez e o dia flui com calma.' },
+      { id: 'bem', emoji: '🙂', label: 'Bem', reply: 'Que ótimo! Vamos aproveitar essa energia juntinhas!' },
+      { id: 'otimo', emoji: '✨', label: 'Ótimo', reply: 'Energia lá em cima! Vai ser um dia lindo!' }
+    ]
+  },
+  care: {
+    kind: 'care',
+    question: 'Já bebeu água e respirou um pouquinho hoje?',
+    options: [
+      { id: 'bebi', emoji: '💧', label: 'Já bebi!', reply: 'Isso aí! Cuidar do corpo ajuda o foco também!' },
+      { id: 'agora', emoji: '🚰', label: 'Vou agora', reply: 'Boa! Um copinho de água faz maravilhas.' },
+      { id: 'respirar', emoji: '😮‍💨', label: 'Respirar', reply: 'Inspira fundo, solta devagar... tô aqui com você.' }
+    ]
+  },
+  evening: {
+    kind: 'evening',
+    question: 'Miau! Como foi o seu dia hoje?',
+    options: [
+      { id: 'dificil', emoji: '🌧️', label: 'Difícil', reply: 'Você deu o seu melhor. Agora é hora de acolher e descansar.' },
+      { id: 'cansativo', emoji: '😮‍💨', label: 'Cansativo', reply: 'Missão cumprida por hoje. Merece um descanso bem quentinho!' },
+      { id: 'tranquilo', emoji: '🙂', label: 'Tranquilo', reply: 'Que gostoso fechar o dia em paz!' },
+      { id: 'bom', emoji: '🌟', label: 'Bom!', reply: 'Que alegria! Fico muito orgulhosa de você!' }
+    ]
+  }
+};
+
 // Estado Global da Aplicação
 const state = {
   commitmentsConfig: defaultCommitmentsConfig,
@@ -1154,6 +1187,8 @@ const state = {
   weeklyLogs: [],
   moodLog: [],
   moodPromptDismissedDay: null,
+  catCheckIns: [],
+  catPromptDismissed: {},
   lojaSubTab: 'all',
   scheduledStepPreFill: null,
   editingStepId: null,
@@ -1589,6 +1624,8 @@ function saveStateToDeviceStorage() {
       weeklyLogs: state.weeklyLogs || [],
       moodLog: state.moodLog || [],
       moodPromptDismissedDay: state.moodPromptDismissedDay || null,
+      catCheckIns: state.catCheckIns || [],
+      catPromptDismissed: state.catPromptDismissed || {},
       habits: state.habits,
       goals: state.goals,
       briefing: state.briefing,
@@ -1653,6 +1690,8 @@ function loadStateFromDeviceStorage() {
       state.moodLog = (typeof CatLineMoodEngine !== 'undefined') ? CatLineMoodEngine.sanitizeLog(data.moodLog) : data.moodLog;
     }
     if (data.moodPromptDismissedDay !== undefined) state.moodPromptDismissedDay = data.moodPromptDismissedDay;
+    if (Array.isArray(data.catCheckIns)) state.catCheckIns = data.catCheckIns;
+    if (data.catPromptDismissed && typeof data.catPromptDismissed === 'object') state.catPromptDismissed = data.catPromptDismissed;
 
     if (data.currencies) state.currencies = { ...state.currencies, ...data.currencies };
     if (data.selectedGoalId) state.selectedGoalId = data.selectedGoalId;
@@ -2821,52 +2860,11 @@ class AppUI {
   }
 
   renderCatSpeechBubbleHtml() {
-    let bodyHtml = '';
-    let isInteractive = false;
-
-    if (state.availableUpdate) {
-      isInteractive = true;
-      bodyHtml = `
-        <div class="cat-bubble-header">
-          <span class="cat-bubble-copy">Miau! Saiu a versão v${escHtml(state.availableUpdate.version)} do Cat Line.</span>
-          <button class="cat-mood-dismiss" onclick="window.app.dismissUpdateBanner()">Depois</button>
-        </div>
-        <div class="cat-bubble-actions">
-          <a href="${escHtml(state.availableUpdate.url)}" target="_blank" class="pixel-btn btn-sm btn-green" style="text-decoration:none;">Atualizar agora</a>
-        </div>
-      `;
-    } else if (state.pendingReplanPlan) {
-      isInteractive = true;
-      const plan = state.pendingReplanPlan;
-      const previewList = (plan.tasksToMove || []).map(t => escHtml(t.taskTitle)).slice(0, 3).join(' · ');
-      bodyHtml = `
-        <div class="cat-bubble-header">
-          <span class="cat-bubble-copy">${escHtml(plan.text)}</span>
-        </div>
-        ${previewList ? `<div class="cat-bubble-subcopy">Para amanhã: ${previewList}</div>` : ''}
-        <div class="cat-bubble-actions">
-          <button class="pixel-btn btn-sm btn-green" onclick="window.app.acceptReplan()">Aceitar com Carinho ✓</button>
-          <button class="pixel-btn btn-sm btn-secondary" onclick="window.app.dismissReplan()">Manter Hoje</button>
-        </div>
-      `;
-    } else if (state.pendingCalibrationSuggestion) {
-      isInteractive = true;
-      const sug = state.pendingCalibrationSuggestion;
-      bodyHtml = `
-        <div class="cat-bubble-header">
-          <span class="cat-bubble-copy">${escHtml(sug.text)}</span>
-        </div>
-        <div class="cat-bubble-actions">
-          <button class="pixel-btn btn-sm btn-green" onclick="window.app.acceptCalibration()">Aceitar Ajuste ✓</button>
-          <button class="pixel-btn btn-sm btn-secondary" onclick="window.app.dismissCalibration()">Agora Não</button>
-        </div>
-      `;
-    } else if (this.shouldShowOccasionalMoodPrompt()) {
-      isInteractive = true;
-      bodyHtml = this.renderCatMoodBubblePromptHtml();
-    } else {
-      bodyHtml = `<span id="speech-bubble-copy" class="cat-bubble-copy">${escHtml(state.cat.speechText)}</span>`;
-    }
+    const prompt = this.getActiveCatCompanionPrompt();
+    const isInteractive = Boolean(prompt);
+    const bodyHtml = prompt
+      ? this.renderCatCompanionPromptHtml(prompt)
+      : `<span id="speech-bubble-copy" class="cat-bubble-copy">${escHtml(state.cat.speechText)}</span>`;
 
     return `
       <div class="speech-bubble-container is-popping" id="cat-speech-bubble">
@@ -2880,6 +2878,15 @@ class AppUI {
 
   renderTabHoje() {
     this.contentEl.innerHTML = `
+      ${state.availableUpdate ? `
+        <div class="pixel-card cream" style="margin-bottom: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+          <span style="font-size: 13px;">🆕 Versão <strong>v${escHtml(state.availableUpdate.version)}</strong> disponível!</span>
+          <div style="display: flex; gap: 6px;">
+            <a href="${escHtml(state.availableUpdate.url)}" target="_blank" class="pixel-btn btn-sm btn-green" style="text-decoration:none;">Atualizar</a>
+            <button class="pixel-btn btn-sm btn-secondary" onclick="window.app.dismissUpdateBanner()">✕</button>
+          </div>
+        </div>
+      ` : ''}
       <!-- Palco da Gatinha: Balão Animado + Cena Interativa -->
       <div class="cat-stage-wrap">
         ${this.renderCatSpeechBubbleHtml()}
@@ -2958,6 +2965,9 @@ class AppUI {
           ${this.buildUnifiedTimelineHtml()}
         </div>
       </div>
+
+      ${this.renderReplanCard()}
+      ${this.renderCalibrationCard()}
     `;
 
     // Renderiza Modal de Foco Pomodoro se estiver ativo
@@ -4800,11 +4810,110 @@ class AppUI {
     this.renderActiveTab();
   }
 
+  // Check-ins carinhosos da gatinha conforme hora do dia (dormir, humor, agua/pausa, fechamento)
+  getActiveCatCompanionPrompt() {
+    if (state.cat && state.cat.isRestMode) return null;
+    const hour = Clock.newDate().getHours();
+    const dayKey = state.dayKey;
+    const dismissed = state.catPromptDismissed || {};
+    const checkIns = state.catCheckIns || [];
+    const hasAnswered = (k) => checkIns.some(c => c && c.dayKey === dayKey && c.kind === k);
+    const isDismissed = (k) => Boolean(dismissed[`${dayKey}|${k}`]);
+
+    if (hour >= 5 && hour < 12) {
+      if (!hasAnswered('sleep') && !isDismissed('sleep')) return CAT_COMPANION_PROMPTS.sleep;
+      return null;
+    }
+
+    if (hour >= 12 && hour < 18) {
+      if (this.shouldShowOccasionalMoodPrompt()) {
+        return {
+          kind: 'mood',
+          question: 'Miau! Como você está se sentindo hoje?',
+          options: CatLineMoodEngine.LEVELS.map(l => ({
+            id: String(l.level),
+            emoji: l.emoji,
+            label: l.level === 3 ? 'Médio' : l.label,
+            ariaLabel: l.label
+          }))
+        };
+      }
+      const dayNum = parseInt(String(dayKey || '').slice(-2), 10);
+      if (hour >= 14 && !isNaN(dayNum) && (dayNum % 2 === 0) && !hasAnswered('care') && !isDismissed('care')) {
+        return CAT_COMPANION_PROMPTS.care;
+      }
+      return null;
+    }
+
+    if (!hasAnswered('evening') && !isDismissed('evening')) return CAT_COMPANION_PROMPTS.evening;
+    return null;
+  }
+
+  answerCatCompanionPrompt(kind, optionId) {
+    if (kind === 'mood') {
+      this.setMood(parseInt(optionId, 10));
+      return;
+    }
+    const def = CAT_COMPANION_PROMPTS[kind];
+    if (!def) return;
+    const opt = def.options.find(o => o.id === optionId);
+    if (!opt) return;
+
+    if (!Array.isArray(state.catCheckIns)) state.catCheckIns = [];
+    const existingIdx = state.catCheckIns.findIndex(c => c && c.dayKey === state.dayKey && c.kind === kind);
+    const entry = {
+      dayKey: state.dayKey,
+      kind,
+      optionId: opt.id,
+      label: opt.label,
+      atIso: Clock.isoString()
+    };
+    if (existingIdx >= 0) state.catCheckIns[existingIdx] = entry;
+    else state.catCheckIns.push(entry);
+
+    state.currencies.vinculo += 1;
+    try { audio.playPurr(); } catch (e) {}
+    this.updateHUD();
+    this.persist();
+    this.renderActiveTab();
+    this.setCatSpeech(opt.reply);
+  }
+
+  dismissCatPrompt(kind) {
+    if (kind === 'mood') {
+      this.dismissMoodPromptToday();
+      return;
+    }
+    if (!state.catPromptDismissed || typeof state.catPromptDismissed !== 'object') state.catPromptDismissed = {};
+    state.catPromptDismissed[`${state.dayKey}|${kind}`] = true;
+    try { audio.playBlip(); } catch (e) {}
+    this.persist();
+    this.renderActiveTab();
+  }
+
+  renderCatCompanionPromptHtml(prompt) {
+    if (!prompt || !Array.isArray(prompt.options)) return '';
+    const buttons = prompt.options.map(opt => `
+      <button class="cat-mood-chip" onclick="window.app.answerCatCompanionPrompt('${escHtml(prompt.kind)}', '${escHtml(opt.id)}')" aria-label="${escHtml(opt.ariaLabel || opt.label)}">
+        <span style="font-size: 20px; line-height: 1;">${opt.emoji}</span>
+        <span>${escHtml(opt.label)}</span>
+      </button>
+    `).join('');
+    return `
+      <div class="cat-bubble-header">
+        <span class="cat-bubble-copy">${escHtml(prompt.question)}</span>
+        <button class="cat-mood-dismiss" onclick="window.app.dismissCatPrompt('${escHtml(prompt.kind)}')">Depois</button>
+      </div>
+      <div class="cat-mood-grid">${buttons}</div>
+    `;
+  }
+
   // Check-in de humor ocasional no balão da gatinha (módulo HUMOR, AD-11)
   shouldShowOccasionalMoodPrompt() {
     if (typeof CatLineMoodEngine === 'undefined' || state.flags.HUMOR === false) return false;
     if (CatLineMoodEngine.getMoodForDay(state.moodLog, state.dayKey)) return false;
     if (state.moodPromptDismissedDay === state.dayKey) return false;
+    if ((state.catPromptDismissed || {})[`${state.dayKey}|mood`]) return false;
     if ((state.moodLog || []).length === 0) return true;
     const dayNum = parseInt(String(state.dayKey || '').slice(-2), 10);
     return !isNaN(dayNum) && (dayNum % 2 === 0);
@@ -6114,6 +6223,8 @@ class AppUI {
       weeklyLogs: state.weeklyLogs || [],
       moodLog: state.moodLog || [],
       moodPromptDismissedDay: state.moodPromptDismissedDay || null,
+      catCheckIns: state.catCheckIns || [],
+      catPromptDismissed: state.catPromptDismissed || {},
       habits: state.habits
     };
 
@@ -9804,7 +9915,7 @@ class AppUI {
   }
 
   async checkAppUpdate() {
-    const APP_VERSION = '3.6.0';
+    const APP_VERSION = '3.7.0';
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     try {
       const res = await fetch('https://api.github.com/repos/MarxPao/cat-line/releases/latest', { cache: 'no-store' });
