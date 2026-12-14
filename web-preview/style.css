@@ -3079,3 +3079,451 @@ body.dark-mode .wellness-pill.is-calm {
   background: rgba(167, 139, 250, 0.2);
   color: #DDD6FE;
 }
+
+/* =========================================================
+   REFINAMENTO DA ABA METAS (DIAGRAMAÇÃO MOBILE-FIRST)
+   ========================================================= */
+.meta-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.meta-form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.meta-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.meta-field-label {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-gray-dark);
+}
+
+.meta-form-stack .pixel-input,
+.meta-form-grid-2 .pixel-input,
+.goal-step-edit-box .pixel-input,
+.goal-step-add-form .pixel-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.goals-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.goal-item-card {
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.goal-item-card.is-selected {
+  background: #FFF9E6;
+  border-color: #DF8F49;
+  box-shadow: 0 4px 14px rgba(223, 143, 73, 0.16);
+}
+
+.goal-item-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.goal-item-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.goal-horizon-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.goal-horizon-badge {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  color: var(--c-cozy-purple);
+}
+
+.goal-duration-pill {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--c-gray-dark);
+}
+
+.goal-item-title {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 600;
+  color: var(--c-ink);
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.goal-item-sub {
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.goal-top-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 44px;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.goal-top-actions .pixel-btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+}
+
+.goal-yarn-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.goal-yarn-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--c-gray-dark);
+}
+
+.goal-yarn-progress .novelo-winding-canvas {
+  width: 100%;
+  height: 48px;
+  border-radius: 10px;
+}
+
+.goal-steps-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-soft);
+}
+
+.goal-steps-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.goal-progress-track {
+  width: 100%;
+  height: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.goal-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 260ms var(--ease-out);
+}
+
+.goal-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.goal-step-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 10px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.goal-step-card.is-done {
+  background: #ECFDF5;
+  border-color: #86EFAC;
+}
+
+.goal-step-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.goal-step-check {
+  flex-shrink: 0;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  padding: 0;
+}
+
+.goal-step-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 2px;
+}
+
+.goal-step-title {
+  font-family: var(--font-pixel);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--c-ink);
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.goal-step-card.is-done .goal-step-title {
+  text-decoration: line-through;
+  color: #15803D;
+}
+
+.goal-step-est {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-gray-dark);
+}
+
+.goal-step-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+  flex-wrap: wrap;
+}
+
+.goal-step-tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.goal-step-tool-btn {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-subtle);
+  color: var(--c-ink);
+  font-size: 15px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.08s ease-out, background 0.12s ease-out;
+}
+
+.goal-step-tool-btn:active {
+  transform: scale(0.95);
+}
+
+.goal-step-schedule-btn {
+  min-height: 38px;
+  padding: 6px 12px !important;
+  border-radius: 10px;
+  font-size: 13px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.goal-step-edit-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--c-orange);
+  border-radius: 14px;
+  padding: 10px;
+}
+
+.goal-step-edit-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 48px;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.goal-step-add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.goal-step-add-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+
+.goal-suggestions-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.goal-suggestion-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.goal-suggestion-row:last-of-type {
+  border-bottom: none;
+}
+
+.goal-suggestion-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.goal-reward-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.goal-reward-line {
+  font-size: 13.5px;
+  color: var(--c-ink);
+  line-height: 1.4;
+}
+
+.goal-reward-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.goal-reward-actions .pixel-btn {
+  min-height: 44px;
+  width: 100%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .goal-step-tool-btn:hover {
+    background: #EFE4D4;
+  }
+}
+
+body.dark-mode .goal-item-card {
+  background: #231D36;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+body.dark-mode .goal-item-card.is-selected {
+  background: #2D243E;
+  border-color: #F4C852;
+}
+
+body.dark-mode .goal-item-title,
+body.dark-mode .goal-step-title,
+body.dark-mode .goal-reward-line {
+  color: #F4EFE6;
+}
+
+body.dark-mode .goal-horizon-badge,
+body.dark-mode .goal-progress-track,
+body.dark-mode .goal-step-card,
+body.dark-mode .goal-step-edit-box,
+body.dark-mode .goal-suggestions-box {
+  background: #1B162A;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+body.dark-mode .goal-step-card.is-done {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(74, 222, 128, 0.45);
+}
+
+body.dark-mode .goal-step-card.is-done .goal-step-title {
+  color: #86EFAC;
+}
+
+body.dark-mode .goal-step-tool-btn {
+  background: #2D2742;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #F4EFE6;
+}
+
+body.dark-mode .goal-horizon-badge {
+  color: #DDD6FE;
+}
+
+body.dark-mode .meta-field-label,
+body.dark-mode .goal-duration-pill,
+body.dark-mode .goal-step-est,
+body.dark-mode .goal-yarn-progress-head {
+  color: #B5AAC7;
+}

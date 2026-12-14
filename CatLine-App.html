@@ -3099,6 +3099,454 @@ body.dark-mode .wellness-pill.is-calm {
   color: #DDD6FE;
 }
 
+/* =========================================================
+   REFINAMENTO DA ABA METAS (DIAGRAMAÇÃO MOBILE-FIRST)
+   ========================================================= */
+.meta-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.meta-form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.meta-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.meta-field-label {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-gray-dark);
+}
+
+.meta-form-stack .pixel-input,
+.meta-form-grid-2 .pixel-input,
+.goal-step-edit-box .pixel-input,
+.goal-step-add-form .pixel-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.goals-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.goal-item-card {
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.goal-item-card.is-selected {
+  background: #FFF9E6;
+  border-color: #DF8F49;
+  box-shadow: 0 4px 14px rgba(223, 143, 73, 0.16);
+}
+
+.goal-item-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.goal-item-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.goal-horizon-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.goal-horizon-badge {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  color: var(--c-cozy-purple);
+}
+
+.goal-duration-pill {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--c-gray-dark);
+}
+
+.goal-item-title {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 600;
+  color: var(--c-ink);
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.goal-item-sub {
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.goal-top-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 44px;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.goal-top-actions .pixel-btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+}
+
+.goal-yarn-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.goal-yarn-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--c-gray-dark);
+}
+
+.goal-yarn-progress .novelo-winding-canvas {
+  width: 100%;
+  height: 48px;
+  border-radius: 10px;
+}
+
+.goal-steps-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-soft);
+}
+
+.goal-steps-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.goal-progress-track {
+  width: 100%;
+  height: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.goal-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 260ms var(--ease-out);
+}
+
+.goal-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.goal-step-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 10px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.goal-step-card.is-done {
+  background: #ECFDF5;
+  border-color: #86EFAC;
+}
+
+.goal-step-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.goal-step-check {
+  flex-shrink: 0;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  padding: 0;
+}
+
+.goal-step-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 2px;
+}
+
+.goal-step-title {
+  font-family: var(--font-pixel);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--c-ink);
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.goal-step-card.is-done .goal-step-title {
+  text-decoration: line-through;
+  color: #15803D;
+}
+
+.goal-step-est {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-gray-dark);
+}
+
+.goal-step-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+  flex-wrap: wrap;
+}
+
+.goal-step-tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.goal-step-tool-btn {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-subtle);
+  color: var(--c-ink);
+  font-size: 15px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.08s ease-out, background 0.12s ease-out;
+}
+
+.goal-step-tool-btn:active {
+  transform: scale(0.95);
+}
+
+.goal-step-schedule-btn {
+  min-height: 38px;
+  padding: 6px 12px !important;
+  border-radius: 10px;
+  font-size: 13px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.goal-step-edit-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--c-orange);
+  border-radius: 14px;
+  padding: 10px;
+}
+
+.goal-step-edit-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 48px;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.goal-step-add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.goal-step-add-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+
+.goal-suggestions-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.goal-suggestion-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.goal-suggestion-row:last-of-type {
+  border-bottom: none;
+}
+
+.goal-suggestion-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.goal-reward-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.goal-reward-line {
+  font-size: 13.5px;
+  color: var(--c-ink);
+  line-height: 1.4;
+}
+
+.goal-reward-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.goal-reward-actions .pixel-btn {
+  min-height: 44px;
+  width: 100%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .goal-step-tool-btn:hover {
+    background: #EFE4D4;
+  }
+}
+
+body.dark-mode .goal-item-card {
+  background: #231D36;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+body.dark-mode .goal-item-card.is-selected {
+  background: #2D243E;
+  border-color: #F4C852;
+}
+
+body.dark-mode .goal-item-title,
+body.dark-mode .goal-step-title,
+body.dark-mode .goal-reward-line {
+  color: #F4EFE6;
+}
+
+body.dark-mode .goal-horizon-badge,
+body.dark-mode .goal-progress-track,
+body.dark-mode .goal-step-card,
+body.dark-mode .goal-step-edit-box,
+body.dark-mode .goal-suggestions-box {
+  background: #1B162A;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+body.dark-mode .goal-step-card.is-done {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(74, 222, 128, 0.45);
+}
+
+body.dark-mode .goal-step-card.is-done .goal-step-title {
+  color: #86EFAC;
+}
+
+body.dark-mode .goal-step-tool-btn {
+  background: #2D2742;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #F4EFE6;
+}
+
+body.dark-mode .goal-horizon-badge {
+  color: #DDD6FE;
+}
+
+body.dark-mode .meta-field-label,
+body.dark-mode .goal-duration-pill,
+body.dark-mode .goal-step-est,
+body.dark-mode .goal-yarn-progress-head {
+  color: #B5AAC7;
+}
+
 </style>
 </head>
 <body>
@@ -12911,22 +13359,22 @@ class AppUI {
     const sug = state.stepSuggestions;
     if (!sug || sug.goalId !== g.id) {
       return `
-        <div style="margin-bottom: 8px;">
-          <button class="pixel-btn btn-sm btn-purple" style="min-height: 44px;" onclick="window.app.suggestStepsForGoal('${g.id}')">💡 Sugerir passos</button>
+        <div>
+          <button class="pixel-btn btn-sm btn-purple" style="min-height: 44px; width: 100%;" onclick="window.app.suggestStepsForGoal('${g.id}')">💡 Sugerir passos prontos</button>
         </div>`;
     }
     const items = sug.steps.map((s, i) => `
-      <div style="display: flex; align-items: center; gap: 6px; padding: 4px 0;">
-        <span style="flex: 1; font-size: 13px; line-height: 1.3;">${escHtml(s.title)} · ${s.estMinutes} min</span>
-        <button class="pixel-btn btn-sm btn-green" style="min-height: 40px; min-width: 48px;" onclick="window.app.addSuggestedStep('${g.id}', ${i})" aria-label="Adicionar este passo">+</button>
+      <div class="goal-suggestion-row">
+        <span style="flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.35; overflow-wrap: break-word;">${escHtml(s.title)} · <strong>${s.estMinutes} min</strong></span>
+        <button class="pixel-btn btn-sm btn-green" style="min-height: 40px; min-width: 44px; flex-shrink: 0;" onclick="window.app.addSuggestedStep('${g.id}', ${i})" aria-label="Adicionar este passo">＋</button>
       </div>`).join('');
     return `
-      <div class="pixel-card cream" style="margin-bottom: 8px; padding: 8px 10px;">
-        <div style="font-size: 13px; font-weight: 700; margin-bottom: 4px;">💡 Ideias de passos · ${escHtml(sug.label)}</div>
+      <div class="goal-suggestions-box">
+        <div style="font-size: 13.5px; font-weight: 700;">💡 Ideias de passos · ${escHtml(sug.label)}</div>
         ${items || '<div style="font-size: 13px;">Você já tem todos os passos sugeridos!</div>'}
-        <div style="display: flex; gap: 6px; margin-top: 6px;">
-          ${items ? `<button class="pixel-btn btn-sm btn-green" style="min-height: 40px;" onclick="window.app.addAllSuggestedSteps('${g.id}')">Adicionar todos</button>` : ''}
-          <button class="pixel-btn btn-sm btn-secondary" style="min-height: 40px;" onclick="window.app.closeStepSuggestions()">Fechar</button>
+        <div class="goal-suggestion-actions">
+          ${items ? `<button class="pixel-btn btn-sm btn-green" style="min-height: 42px; width: 100%;" onclick="window.app.addAllSuggestedSteps('${g.id}')">Adicionar todos</button>` : '<span></span>'}
+          <button class="pixel-btn btn-sm btn-secondary" style="min-height: 42px; width: 100%;" onclick="window.app.closeStepSuggestions()">Fechar</button>
         </div>
       </div>`;
   }
@@ -13195,29 +13643,38 @@ class AppUI {
     this.contentEl.innerHTML = `
       <div class="pixel-card">
         <h4>🎯 Nova Meta com Novelo Colorido</h4>
-        <p style="font-size: 14px; color: ${PALETTE.grayDark}; margin-bottom: 10px;">Defina o título, horizonte em dias, cor do novelo e mimo real:</p>
-        <div style="display: flex; flex-direction: column; gap: 10px;">
+        <p style="font-size: 13.5px; color: ${PALETTE.grayDark}; margin-bottom: 10px;">Defina título, prazo em dias, cor do novelo e seu mimo real:</p>
+        <div class="meta-form-stack">
           <input type="text" id="new-goal-title" class="pixel-input" placeholder="Título da meta">
-          <div class="flex-row">
-            <select id="new-goal-horizon" class="pixel-input" style="width: 155px;" onchange="window.app.updateGoalDaysByHorizon(this.value, 'new-goal-days')">
-              <option value="SEMANA">Semana · 7 dias</option>
-              <option value="MES">Mês · 30 dias</option>
-              <option value="TRIMESTRE">Trimestre · 90 dias</option>
-              <option value="VIDA">Vida · 365 dias</option>
-            </select>
-            <select id="new-goal-color" class="pixel-input">
-              ${YARN_COLORS.map(c => `<option value="${c.id}">Novelo ${escHtml(c.name)}</option>`).join('')}
-            </select>
-            <div class="flex-row" style="gap: 4px;">
-              <input type="number" id="new-goal-days" class="pixel-input" value="7" min="1" max="3650" style="width: 80px;" title="Duração total em dias">
-              <span style="font-size: 13px; font-weight: 700;">dias</span>
+          <div class="meta-form-grid-2">
+            <div class="meta-field">
+              <label class="meta-field-label" for="new-goal-horizon">Horizonte</label>
+              <select id="new-goal-horizon" class="pixel-input" onchange="window.app.updateGoalDaysByHorizon(this.value, 'new-goal-days')">
+                <option value="SEMANA">Semana · 7 dias</option>
+                <option value="MES">Mês · 30 dias</option>
+                <option value="TRIMESTRE">Trimestre · 90 dias</option>
+                <option value="VIDA">Vida · 365 dias</option>
+              </select>
+            </div>
+            <div class="meta-field">
+              <label class="meta-field-label" for="new-goal-color">Cor do novelo</label>
+              <select id="new-goal-color" class="pixel-input">
+                ${YARN_COLORS.map(c => `<option value="${c.id}">Novelo ${escHtml(c.name)}</option>`).join('')}
+              </select>
             </div>
           </div>
-          <div class="flex-row">
-            <input type="text" id="new-goal-reward" class="pixel-input" placeholder="Mimo real">
-            <input type="number" id="new-goal-cost" class="pixel-input" value="100" min="10" max="1000" style="width: 110px;" title="Custo em Peixinhos">
+          <div class="meta-form-grid-2">
+            <div class="meta-field">
+              <label class="meta-field-label" for="new-goal-days">Duração em dias</label>
+              <input type="number" id="new-goal-days" class="pixel-input" value="7" min="1" max="3650" title="Duração total em dias">
+            </div>
+            <div class="meta-field">
+              <label class="meta-field-label" for="new-goal-cost">Custo em 🐟</label>
+              <input type="number" id="new-goal-cost" class="pixel-input" value="100" min="10" max="1000" title="Custo em Peixinhos">
+            </div>
           </div>
-          <button class="pixel-btn btn-green" onclick="window.app.createGoalWithColor()">Criar Meta & Dar Novelo à Gatinha</button>
+          <input type="text" id="new-goal-reward" class="pixel-input" placeholder="Mimo real ao concluir">
+          <button class="pixel-btn btn-green" style="width: 100%; min-height: 48px;" onclick="window.app.createGoalWithColor()">Criar Meta & Dar Novelo à Gatinha</button>
         </div>
       </div>
 
@@ -13225,8 +13682,8 @@ class AppUI {
         <div class="flex-row space-between">
           <h4>🧶 Suas Metas</h4>
         </div>
-        <p style="font-size: 14px; color: ${PALETTE.grayDark}; margin: 6px 0 10px 0;">O novelo enrola com o tempo em dias. Você pode editar qualquer meta, alterar cores ou descartar:</p>
-        <div style="display: flex; flex-direction: column; gap: 12px;">
+        <p style="font-size: 13.5px; color: ${PALETTE.grayDark}; margin: 4px 0 12px 0;">O novelo enrola com o tempo e com seus passos concluídos:</p>
+        <div class="goals-list-stack">
           ${state.goals.map(g => {
             const pal = getYarnPalette(g.yarnColorId);
             const isSel = g.id === state.selectedGoalId;
@@ -13239,29 +13696,38 @@ class AppUI {
 
             if (isEditing) {
               return `
-                <div class="inline-edit-box">
-                  <strong>✏️ Editar Meta:</strong>
+                <div class="inline-edit-box meta-form-stack">
+                  <strong>✏️ Editar Meta</strong>
                   <input type="text" id="edit-goal-title-${g.id}" class="pixel-input" value="${escHtml(g.title)}">
-                  <div class="flex-row">
-                    <select id="edit-goal-horizon-${g.id}" class="pixel-input" style="width: 155px;" onchange="window.app.updateGoalDaysByHorizon(this.value, 'edit-goal-days-${g.id}')">
-                      <option value="SEMANA" ${g.horizon === 'SEMANA' ? 'selected' : ''}>Semana · 7 dias</option>
-                      <option value="MES" ${g.horizon === 'MES' ? 'selected' : ''}>Mês · 30 dias</option>
-                      <option value="TRIMESTRE" ${g.horizon === 'TRIMESTRE' ? 'selected' : ''}>Trimestre · 90 dias</option>
-                      <option value="VIDA" ${g.horizon === 'VIDA' ? 'selected' : ''}>Vida · 365 dias</option>
-                    </select>
-                    <select id="edit-goal-color-${g.id}" class="pixel-input">
-                      ${YARN_COLORS.map(c => `<option value="${c.id}" ${c.id === g.yarnColorId ? 'selected' : ''}>Novelo ${escHtml(c.name)}</option>`).join('')}
-                    </select>
-                    <div class="flex-row" style="gap: 4px;">
-                      <input type="number" id="edit-goal-days-${g.id}" class="pixel-input" value="${currentDays}" style="width: 80px;" title="Duração total em dias">
-                      <span style="font-size: 13px; font-weight: 700;">dias</span>
+                  <div class="meta-form-grid-2">
+                    <div class="meta-field">
+                      <label class="meta-field-label" for="edit-goal-horizon-${g.id}">Horizonte</label>
+                      <select id="edit-goal-horizon-${g.id}" class="pixel-input" onchange="window.app.updateGoalDaysByHorizon(this.value, 'edit-goal-days-${g.id}')">
+                        <option value="SEMANA" ${g.horizon === 'SEMANA' ? 'selected' : ''}>Semana · 7 dias</option>
+                        <option value="MES" ${g.horizon === 'MES' ? 'selected' : ''}>Mês · 30 dias</option>
+                        <option value="TRIMESTRE" ${g.horizon === 'TRIMESTRE' ? 'selected' : ''}>Trimestre · 90 dias</option>
+                        <option value="VIDA" ${g.horizon === 'VIDA' ? 'selected' : ''}>Vida · 365 dias</option>
+                      </select>
+                    </div>
+                    <div class="meta-field">
+                      <label class="meta-field-label" for="edit-goal-color-${g.id}">Cor do novelo</label>
+                      <select id="edit-goal-color-${g.id}" class="pixel-input">
+                        ${YARN_COLORS.map(c => `<option value="${c.id}" ${c.id === g.yarnColorId ? 'selected' : ''}>Novelo ${escHtml(c.name)}</option>`).join('')}
+                      </select>
                     </div>
                   </div>
-                  <div class="flex-row">
-                    <input type="text" id="edit-goal-reward-${g.id}" class="pixel-input" value="${g.reward || ''}" placeholder="Mimo real">
-                    <input type="number" id="edit-goal-cost-${g.id}" class="pixel-input" value="${g.rewardCost}" style="width: 100px;" title="Custo 🐟">
+                  <div class="meta-form-grid-2">
+                    <div class="meta-field">
+                      <label class="meta-field-label" for="edit-goal-days-${g.id}">Duração em dias</label>
+                      <input type="number" id="edit-goal-days-${g.id}" class="pixel-input" value="${currentDays}" title="Duração total em dias">
+                    </div>
+                    <div class="meta-field">
+                      <label class="meta-field-label" for="edit-goal-cost-${g.id}">Custo em 🐟</label>
+                      <input type="number" id="edit-goal-cost-${g.id}" class="pixel-input" value="${g.rewardCost}" title="Custo em 🐟">
+                    </div>
                   </div>
-                  <div class="flex-row space-between" style="margin-top: 4px;">
+                  <input type="text" id="edit-goal-reward-${g.id}" class="pixel-input" value="${escHtml(g.reward || '')}" placeholder="Mimo real">
+                  <div class="goal-reward-actions">
                     <button class="pixel-btn btn-sm btn-green" onclick="window.app.saveEditGoal('${g.id}')">Salvar</button>
                     <button class="pixel-btn btn-sm btn-secondary" onclick="window.app.cancelEditGoal()">Cancelar</button>
                   </div>
@@ -13270,76 +13736,86 @@ class AppUI {
             }
 
             return `
-              <div style="background: ${isSel ? '#fff6d6' : PALETTE.wallCream}; padding: 12px; border: ${isSel ? '3px' : '2px'} solid ${PALETTE.ink}; box-shadow: ${isSel ? '3px 3px 0 ' + PALETTE.ink : 'none'};">
-                <div style="display: flex; flex-direction: column; gap: 8px;">
-                  <div style="display: flex; align-items: flex-start; gap: 8px;">
-                    <canvas class="yarn-color-dot mini-yarn-canvas" width="22" height="22" data-color="${g.yarnColorId}" style="flex-shrink: 0; margin-top: 2px;"></canvas>
-                    <div style="flex: 1; min-width: 0;">
-                      <strong style="font-size: 16px; display: block; word-break: break-word;">${g.horizon} · ${escHtml(g.title)} (${currentDays}d)</strong>
-                      <span style="font-size: 13px; color: ${pal.shadow}; font-weight: 700;">Novelo ${escHtml(pal.name)} · ⏳ <span id="goal-timer-${g.id}">${formatRemainingTime(g.remainingSeconds)}</span></span>
+              <div class="goal-item-card ${isSel ? 'is-selected' : ''}">
+                <div class="goal-item-head">
+                  <canvas class="yarn-color-dot mini-yarn-canvas" width="24" height="24" data-color="${g.yarnColorId}" style="margin-top: 2px;"></canvas>
+                  <div class="goal-item-meta">
+                    <div class="goal-horizon-row">
+                      <span class="goal-horizon-badge">${escHtml(g.horizon)}</span>
+                      <span class="goal-duration-pill">${currentDays} dias</span>
                     </div>
+                    <strong class="goal-item-title">${escHtml(g.title)}</strong>
+                    <span class="goal-item-sub" style="color: ${pal.shadow};">Novelo ${escHtml(pal.name)} · ⏳ <span id="goal-timer-${g.id}">${formatRemainingTime(g.remainingSeconds)}</span></span>
                   </div>
-                  <div class="card-action-footer">
-                    <button class="pixel-btn btn-sm ${isSel ? 'btn-gold' : ''}" style="flex: 1;" onclick="window.app.selectGoalYarn('${g.id}')">
-                      ${isSel ? '🐾 Na Patinha da Gatinha ✓' : '🐾 Colocar na Patinha'}
-                    </button>
-                    <button class="pixel-btn btn-sm btn-icon" onclick="window.app.startEditGoal('${g.id}')" title="Editar">✏️</button>
-                    <button class="pixel-btn btn-sm btn-danger btn-icon" onclick="window.app.deleteGoal('${g.id}')" title="Descartar">🗑️</button>
-                  </div>
+                </div>
+
+                <div class="goal-top-actions">
+                  <button class="pixel-btn btn-sm ${isSel ? 'btn-gold' : ''}" onclick="window.app.selectGoalYarn('${g.id}')">
+                    ${isSel ? '🐾 Na Patinha ✓' : '🐾 Colocar na Patinha'}
+                  </button>
+                  <button class="pixel-btn btn-sm btn-icon" onclick="window.app.startEditGoal('${g.id}')" title="Editar">✏️</button>
+                  <button class="pixel-btn btn-sm btn-danger btn-icon" onclick="window.app.deleteGoal('${g.id}')" title="Descartar">🗑️</button>
                 </div>
 
                 <!-- Animação 8-bit do Novelo se Enrolando pelo Tempo -->
-                <div class="novelo-bar-track-row" style="margin: 10px 0 6px 0;">
+                <div class="goal-yarn-progress">
+                  <div class="goal-yarn-progress-head">
+                    <span>🧶 Enrolamento do novelo</span>
+                    <span id="goal-timepct-${g.id}">${woundPct}% enrolado</span>
+                  </div>
                   <canvas class="novelo-winding-canvas" data-goal-id="${g.id}"></canvas>
-                  <span style="font-size: 14px; font-weight: 700; min-width: 78px; text-align: right;" id="goal-timepct-${g.id}">${woundPct}% enrolado</span>
                 </div>
 
-                <!-- Passos da Meta v3.2.0 · Prompt 8 -->
+                <!-- Passos da Meta -->
                 ${(state.flags && state.flags.METAS_PASSOS === false) ? '' : `
-                <div class="goal-steps-wrapper" style="margin-top: 10px; padding-top: 8px; border-top: 2px dashed #d5dbdb;">
-                  <div class="flex-row space-between" style="margin-bottom: 6px;">
+                <div class="goal-steps-section goal-steps-wrapper">
+                  <div class="goal-steps-header">
                     <strong style="font-size: 14px; color: ${PALETTE.cozyPurple};">🐾 Passos da Meta · Progresso: ${stepProgressPct}%</strong>
-                    <span style="font-size: 13px; font-weight: 700;">${activeSteps.filter(s => s.doneAt).length} de ${activeSteps.length} concluídos</span>
+                    <span style="font-size: 12.5px; font-weight: 700; color: ${PALETTE.grayDark};">${activeSteps.filter(s => s.doneAt).length} de ${activeSteps.length} concluídos</span>
                   </div>
 
-                  <div style="width: 100%; height: 10px; background: #e0e0e0; border: 1px solid ${PALETTE.ink}; margin-bottom: 8px; border-radius: 4px; overflow: hidden;">
-                    <div style="height: 100%; width: ${stepProgressPct}%; background: ${pal.color}; transition: width 0.3s;"></div>
+                  <div class="goal-progress-track">
+                    <div class="goal-progress-fill" style="width: ${stepProgressPct}%; background: ${pal.main};"></div>
                   </div>
 
-                  <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;">
+                  <div class="goal-steps-list">
                     ${activeSteps.map(step => {
                       const isDone = Boolean(step.doneAt);
-                      const isEditing = state.editingStepId === step.id;
+                      const isStepEditing = state.editingStepId === step.id;
 
-                      if (isEditing) {
+                      if (isStepEditing) {
                         return `
-                          <div style="display: flex; gap: 4px; align-items: center; background: #fff; padding: 6px; border: 1px solid ${PALETTE.ink};">
-                            <input type="text" id="edit-step-title-${step.id}" class="pixel-input" value="${escHtml(step.title)}" style="flex: 1;">
-                            <input type="number" id="edit-step-est-${step.id}" class="pixel-input" value="${step.estMinutes || ''}" placeholder="Min" style="width: 60px;">
-                            <button class="pixel-btn btn-sm btn-green" style="min-width: 48px; min-height: 48px;" onclick="window.app.saveEditStep('${g.id}', '${step.id}')">Salvar</button>
-                            <button class="pixel-btn btn-sm btn-secondary" style="min-width: 48px; min-height: 48px;" onclick="window.app.cancelEditStep()">✕</button>
+                          <div class="goal-step-edit-box">
+                            <input type="text" id="edit-step-title-${step.id}" class="pixel-input" value="${escHtml(step.title)}">
+                            <div class="goal-step-edit-row">
+                              <input type="number" id="edit-step-est-${step.id}" class="pixel-input" value="${step.estMinutes || ''}" placeholder="Min">
+                              <button class="pixel-btn btn-sm btn-green" style="min-height: 44px;" onclick="window.app.saveEditStep('${g.id}', '${step.id}')">Salvar</button>
+                              <button class="pixel-btn btn-sm btn-secondary" style="min-height: 44px;" onclick="window.app.cancelEditStep()">✕</button>
+                            </div>
                           </div>
                         `;
                       }
 
                       return `
-                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; background: ${isDone ? '#e8f8f5' : '#ffffff'}; padding: 6px 8px; border: 1px solid ${isDone ? '#27ae60' : '#bdc3c7'};">
-                          <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;">
-                            <button class="pixel-btn btn-sm ${isDone ? 'btn-green' : ''}" style="min-width: 48px; min-height: 48px; font-size: 18px; padding: 0;" onclick="window.app.toggleGoalStepDone('${g.id}', '${step.id}')" title="Marcar como concluído">
+                        <div class="goal-step-card ${isDone ? 'is-done' : ''}">
+                          <div class="goal-step-main">
+                            <button class="pixel-btn btn-sm goal-step-check ${isDone ? 'btn-green' : ''}" style="min-width: 48px; min-height: 48px;" onclick="window.app.toggleGoalStepDone('${g.id}', '${step.id}')" title="Marcar como concluído">
                               ${isDone ? '✓' : '○'}
                             </button>
-                            <div style="display: flex; flex-direction: column; min-width: 0;">
-                              <span style="font-size: 14px; font-weight: 600; text-decoration: ${isDone ? 'line-through' : 'none'}; color: ${isDone ? '#27ae60' : PALETTE.ink}; word-break: break-word;">${escHtml(step.title)}</span>
-                              ${step.estMinutes ? `<span style="font-size: 12px; color: ${PALETTE.grayDark}; font-weight: 700;">⏱️ ${step.estMinutes} min</span>` : ''}
+                            <div class="goal-step-body">
+                              <span class="goal-step-title">${escHtml(step.title)}</span>
+                              ${step.estMinutes ? `<span class="goal-step-est">⏱️ ${step.estMinutes} min</span>` : ''}
                             </div>
                           </div>
-                          <div style="display: flex; gap: 4px; align-items: center;">
-                            <button class="pixel-btn btn-sm btn-icon" style="min-width: 48px; min-height: 48px;" onclick="window.app.startEditStep('${step.id}')" title="Renomear passo">✏️</button>
-                            <button class="pixel-btn btn-sm btn-icon" style="min-width: 48px; min-height: 48px;" onclick="window.app.reorderGoalStep('${g.id}', '${step.id}', -1)" title="Subir">▲</button>
-                            <button class="pixel-btn btn-sm btn-icon" style="min-width: 48px; min-height: 48px;" onclick="window.app.reorderGoalStep('${g.id}', '${step.id}', 1)" title="Descer">▼</button>
-                            <button class="pixel-btn btn-sm btn-icon" style="min-width: 48px; min-height: 48px;" onclick="window.app.splitGoalStep('${g.id}', '${step.id}')" title="Dividir passo em dois">✂️</button>
-                            <button class="pixel-btn btn-sm btn-icon" style="min-width: 48px; min-height: 48px;" onclick="window.app.archiveGoalStep('${g.id}', '${step.id}')" title="Arquivar passo">📦</button>
-                            <button class="pixel-btn btn-sm btn-pink" style="min-height: 48px; font-size: 13px;" onclick="window.app.scheduleStep('${g.id}', '${step.id}')" title="Agendar este passo">📅 Agendar</button>
+                          <div class="goal-step-toolbar">
+                            <div class="goal-step-tools">
+                              <button class="goal-step-tool-btn" onclick="window.app.startEditStep('${step.id}')" title="Renomear passo">✏️</button>
+                              <button class="goal-step-tool-btn" onclick="window.app.reorderGoalStep('${g.id}', '${step.id}', -1)" title="Subir">▲</button>
+                              <button class="goal-step-tool-btn" onclick="window.app.reorderGoalStep('${g.id}', '${step.id}', 1)" title="Descer">▼</button>
+                              <button class="goal-step-tool-btn" onclick="window.app.splitGoalStep('${g.id}', '${step.id}')" title="Dividir passo em dois">✂️</button>
+                              <button class="goal-step-tool-btn" onclick="window.app.archiveGoalStep('${g.id}', '${step.id}')" title="Arquivar passo">📦</button>
+                            </div>
+                            <button class="pixel-btn btn-sm btn-pink goal-step-schedule-btn" onclick="window.app.scheduleStep('${g.id}', '${step.id}')" title="Agendar este passo">📅 Agendar</button>
                           </div>
                         </div>
                       `;
@@ -13349,17 +13825,19 @@ class AppUI {
                   ${this.renderStepSuggestionsHtml(g)}
 
                   <!-- Form para Adicionar Passo -->
-                  <div style="display: flex; gap: 6px; align-items: center;">
-                    <input type="text" id="new-step-title-${g.id}" class="pixel-input" placeholder="Novo passo da meta..." style="flex: 1;">
-                    <input type="number" id="new-step-est-${g.id}" class="pixel-input" placeholder="Min" style="width: 70px;">
-                    <button class="pixel-btn btn-sm btn-green" style="min-height: 48px; min-width: 80px;" onclick="window.app.addStepToGoal('${g.id}')">+ Passo</button>
+                  <div class="goal-step-add-form">
+                    <input type="text" id="new-step-title-${g.id}" class="pixel-input" placeholder="Novo passo da meta...">
+                    <div class="goal-step-add-row">
+                      <input type="number" id="new-step-est-${g.id}" class="pixel-input" placeholder="Min">
+                      <button class="pixel-btn btn-sm btn-green" style="min-height: 48px; width: 100%;" onclick="window.app.addStepToGoal('${g.id}')">+ Passo</button>
+                    </div>
                   </div>
                 </div>
                 `}
 
-                <div class="flex-row space-between" style="margin-top: 8px;">
-                  <span style="font-size: 14px;">🎁 Mimo: <strong>${g.reward}</strong> · ${g.rewardCost}🐟</span>
-                  <div class="flex-row">
+                <div class="goal-reward-footer">
+                  <div class="goal-reward-line">🎁 Mimo: <strong>${escHtml(g.reward || 'Sem mimo definido')}</strong> · ${g.rewardCost}🐟</div>
+                  <div class="goal-reward-actions">
                     <button class="pixel-btn btn-sm" onclick="window.app.advanceGoal('${g.id}')">+25% Tarefa</button>
                     <button class="pixel-btn btn-sm btn-pink" ${g.progress < 1 ? 'disabled' : ''} onclick="window.app.redeemRealReward('${g.id}')">Resgatar</button>
                   </div>
@@ -17106,7 +17584,7 @@ class AppUI {
   }
 
   async checkAppUpdate() {
-    const APP_VERSION = '3.9.0';
+    const APP_VERSION = '3.9.1';
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     try {
       const res = await fetch('https://api.github.com/repos/MarxPao/cat-line/releases/latest', { cache: 'no-store' });
