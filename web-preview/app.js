@@ -2820,24 +2820,72 @@ class AppUI {
     this.renderGlobalBlockerModalOverlay();
   }
 
-  renderTabHoje() {
-    this.contentEl.innerHTML = `
-      ${state.availableUpdate ? `
-        <div class="pixel-card cream" style="border-left: 5px solid #27ae60; margin-bottom: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-          <span style="font-size: 13px;">🆕 Versão <strong>v${state.availableUpdate.version}</strong> disponível!</span>
-          <div style="display: flex; gap: 6px;">
-            <a href="${state.availableUpdate.url}" target="_blank" class="pixel-btn btn-sm btn-green" style="text-decoration:none;">Atualizar</a>
-            <button class="pixel-btn btn-sm btn-secondary" onclick="window.app.dismissUpdateBanner()">✕</button>
-          </div>
+  renderCatSpeechBubbleHtml() {
+    let bodyHtml = '';
+    let isInteractive = false;
+
+    if (state.availableUpdate) {
+      isInteractive = true;
+      bodyHtml = `
+        <div class="cat-bubble-header">
+          <span class="cat-bubble-copy">Miau! Saiu a versão v${escHtml(state.availableUpdate.version)} do Cat Line.</span>
+          <button class="cat-mood-dismiss" onclick="window.app.dismissUpdateBanner()">Depois</button>
         </div>
-      ` : ''}
-      <!-- Balão de Fala com a Gatinha (com check-in de humor ocasional) -->
-      <div class="speech-bubble-container">
-        <div class="speech-bubble-box" id="speech-bubble-text">
-          <div>${escHtml(state.cat.speechText)}</div>
-          ${this.renderCatMoodBubblePromptHtml()}
+        <div class="cat-bubble-actions">
+          <a href="${escHtml(state.availableUpdate.url)}" target="_blank" class="pixel-btn btn-sm btn-green" style="text-decoration:none;">Atualizar agora</a>
+        </div>
+      `;
+    } else if (state.pendingReplanPlan) {
+      isInteractive = true;
+      const plan = state.pendingReplanPlan;
+      const previewList = (plan.tasksToMove || []).map(t => escHtml(t.taskTitle)).slice(0, 3).join(' · ');
+      bodyHtml = `
+        <div class="cat-bubble-header">
+          <span class="cat-bubble-copy">${escHtml(plan.text)}</span>
+        </div>
+        ${previewList ? `<div class="cat-bubble-subcopy">Para amanhã: ${previewList}</div>` : ''}
+        <div class="cat-bubble-actions">
+          <button class="pixel-btn btn-sm btn-green" onclick="window.app.acceptReplan()">Aceitar com Carinho ✓</button>
+          <button class="pixel-btn btn-sm btn-secondary" onclick="window.app.dismissReplan()">Manter Hoje</button>
+        </div>
+      `;
+    } else if (state.pendingCalibrationSuggestion) {
+      isInteractive = true;
+      const sug = state.pendingCalibrationSuggestion;
+      bodyHtml = `
+        <div class="cat-bubble-header">
+          <span class="cat-bubble-copy">${escHtml(sug.text)}</span>
+        </div>
+        <div class="cat-bubble-actions">
+          <button class="pixel-btn btn-sm btn-green" onclick="window.app.acceptCalibration()">Aceitar Ajuste ✓</button>
+          <button class="pixel-btn btn-sm btn-secondary" onclick="window.app.dismissCalibration()">Agora Não</button>
+        </div>
+      `;
+    } else if (this.shouldShowOccasionalMoodPrompt()) {
+      isInteractive = true;
+      bodyHtml = this.renderCatMoodBubblePromptHtml();
+    } else {
+      bodyHtml = `<span id="speech-bubble-copy" class="cat-bubble-copy">${escHtml(state.cat.speechText)}</span>`;
+    }
+
+    return `
+      <div class="speech-bubble-container is-popping" id="cat-speech-bubble">
+        <div class="speech-bubble-box ${isInteractive ? 'is-interactive' : ''}" id="speech-bubble-text">
+          ${bodyHtml}
         </div>
         <div class="speech-bubble-tail"></div>
+      </div>
+    `;
+  }
+
+  renderTabHoje() {
+    this.contentEl.innerHTML = `
+      <!-- Palco da Gatinha: Balão Animado + Cena Interativa -->
+      <div class="cat-stage-wrap">
+        ${this.renderCatSpeechBubbleHtml()}
+        <div class="scene-canvas-container" id="scene-container">
+          <canvas id="scene-canvas"></canvas>
+        </div>
       </div>
 
       <!-- Banner Dinâmico: só aparece quando há tarefa em execução manual -->
@@ -2884,15 +2932,6 @@ class AppUI {
           </div>
         `;
       })()}
-
-      <!-- Cena Canvas da Gatinha Caminhando e Brincando -->
-      <div class="scene-canvas-container" id="scene-container">
-        <canvas id="scene-canvas"></canvas>
-      </div>
-
-      <!-- Card de Replanejamento e Calibração -->
-      ${this.renderReplanCard()}
-      ${this.renderCalibrationCard()}
 
       <!-- O que fazer hoje -->
       <div class="pixel-card">
@@ -3005,12 +3044,17 @@ class AppUI {
           audio.playPurr();
           state.currencies.vinculo += 1;
           this.updateHUD();
+          const nextPending = (state.occurrences || []).find(o => {
+            const st = String(o.state || 'pending').toLowerCase();
+            return st === 'pending' || st === 'pendente';
+          });
           const purrQuotes = [
             "Ronrom... +1 Vínculo ♥",
             "Prrr... +1 Vínculo ♥",
             "Que gostoso! +1 Vínculo ♥",
             "Vamos vencer o dia juntas! +1 Vínculo ♥"
           ];
+          if (nextPending) purrQuotes.push(`Vamos fazer ${nextPending.title} juntas! +1 Vínculo ♥`);
           this.setCatSpeech(purrQuotes[Math.floor(Math.random() * purrQuotes.length)]);
           this.persist();
           return;
@@ -3027,20 +3071,40 @@ class AppUI {
 
   setCatSpeech(text) {
     state.cat.speechText = text;
-    const el = document.getElementById('speech-bubble-text');
-    if (!el) return;
+    if (this._speechTimer) {
+      clearInterval(this._speechTimer);
+      this._speechTimer = null;
+    }
 
-    el.textContent = '';
+    const bubble = document.getElementById('cat-speech-bubble');
+    if (bubble && bubble.classList && typeof bubble.classList.remove === 'function') {
+      bubble.classList.remove('is-popping');
+      void bubble.offsetWidth;
+      bubble.classList.add('is-popping');
+    }
+
+    const target = document.getElementById('speech-bubble-copy') || document.getElementById('speech-bubble-text');
+    if (!target) return;
+
+    const reduceMotion = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      target.textContent = text;
+      return;
+    }
+
+    target.textContent = '';
     let i = 0;
-    const timer = setInterval(() => {
+    this._speechTimer = setInterval(() => {
       if (i < text.length) {
-        el.textContent += text[i];
+        target.textContent += text[i];
         if (i % 2 === 0) audio.playBlip();
         i++;
       } else {
-        clearInterval(timer);
+        clearInterval(this._speechTimer);
+        this._speechTimer = null;
       }
-    }, 24);
+    }, 22);
   }
 
   unmarkDone(id) {
@@ -4755,20 +4819,21 @@ class AppUI {
 
   renderCatMoodBubblePromptHtml() {
     if (!this.shouldShowOccasionalMoodPrompt()) return '';
-    const buttons = CatLineMoodEngine.LEVELS.map(l => `
-      <button class="cat-mood-chip" onclick="window.app.setMood(${l.level})" aria-label="${escHtml(l.label)}">
-        <span style="font-size: 20px; line-height: 1;">${l.emoji}</span>
-        <span>${escHtml(l.label)}</span>
-      </button>
-    `).join('');
+    const buttons = CatLineMoodEngine.LEVELS.map(l => {
+      const shortLbl = l.level === 3 ? 'Médio' : l.label;
+      return `
+        <button class="cat-mood-chip" onclick="window.app.setMood(${l.level})" aria-label="${escHtml(l.label)}">
+          <span style="font-size: 20px; line-height: 1;">${l.emoji}</span>
+          <span>${escHtml(shortLbl)}</span>
+        </button>
+      `;
+    }).join('');
     return `
-      <div class="cat-mood-bubble-prompt">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-          <span style="font-size:13px; font-weight:700; color:${PALETTE.cozyPurple};">Miau! Como você está se sentindo hoje?</span>
-          <button class="cat-mood-dismiss" onclick="window.app.dismissMoodPromptToday()">Depois</button>
-        </div>
-        <div style="display:flex; gap:5px; flex-wrap:wrap;">${buttons}</div>
+      <div class="cat-bubble-header">
+        <span class="cat-bubble-copy">Miau! Como você está se sentindo hoje?</span>
+        <button class="cat-mood-dismiss" onclick="window.app.dismissMoodPromptToday()">Depois</button>
       </div>
+      <div class="cat-mood-grid">${buttons}</div>
     `;
   }
 
@@ -9739,7 +9804,7 @@ class AppUI {
   }
 
   async checkAppUpdate() {
-    const APP_VERSION = '3.5.0';
+    const APP_VERSION = '3.6.0';
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     try {
       const res = await fetch('https://api.github.com/repos/MarxPao/cat-line/releases/latest', { cache: 'no-store' });
