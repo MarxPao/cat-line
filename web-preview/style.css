@@ -17,8 +17,9 @@
   --c-cozy-purple: #5A4E7C;
   --c-alert-red: #D95763;
 
-  --font-pixel: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-short: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fredoka', 'Nunito', -apple-system, sans-serif;
+  --font-pixel: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-short: 'Fredoka', 'Nunito', -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --bg-app: #FAF7F2;
@@ -1986,10 +1987,10 @@ button, .nav-item, .subnav-pill-btn, .timeline-check-circle {
 }
 
 .app-name {
-  font-family: var(--font-pixel);
-  font-size: 21px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--c-orange-shadow);
   text-shadow: none;
 }
@@ -2026,10 +2027,10 @@ button, .nav-item, .subnav-pill-btn, .timeline-check-circle {
 }
 
 .pixel-card h4 {
-  font-family: var(--font-pixel);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   margin-bottom: 8px;
 }
 
@@ -2044,16 +2045,18 @@ button, .nav-item, .subnav-pill-btn, .timeline-check-circle {
   border-radius: 16px;
   box-shadow: var(--shadow-card);
   padding: 12px 14px;
-  font-size: 14.5px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
   line-height: 1.45;
 }
 
 .pixel-btn {
-  font-family: var(--font-pixel);
-  font-size: 13.5px;
+  font-family: var(--font-display);
+  font-size: 14px;
   font-weight: 600;
   text-transform: none;
-  letter-spacing: 0;
+  letter-spacing: 0.01em;
   border: none;
   border-radius: 12px;
   padding: 10px 14px;
@@ -2139,6 +2142,7 @@ button, .nav-item, .subnav-pill-btn, .timeline-check-circle {
 }
 
 .subnav-pill-btn {
+  font-family: var(--font-display);
   border-radius: 10px;
   font-size: 13.5px;
   font-weight: 600;
@@ -2153,17 +2157,21 @@ button, .nav-item, .subnav-pill-btn, .timeline-check-circle {
 
 .bottom-nav {
   min-height: 66px;
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
   background: var(--bg-card);
   border-top: 1px solid var(--border-soft);
 }
 
 .nav-item {
+  font-family: var(--font-display);
   border-radius: 12px;
-  font-size: 12px !important;
+  font-size: 11px !important;
   font-weight: 600;
   border: none !important;
   box-shadow: none !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .nav-item.active {
@@ -2221,8 +2229,9 @@ button, .nav-item, .subnav-pill-btn, .timeline-check-circle {
 }
 
 .timeline-title {
-  font-size: 16px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 600;
   line-height: 1.35;
 }
 
@@ -2430,4 +2439,61 @@ body.dark-mode .pixel-btn.btn-secondary {
 body.dark-mode .nav-item.active {
   background: #2C2540 !important;
   color: #F4C852 !important;
+}
+
+/* Conversa de Humor no Balão da Gatinha */
+.cat-mood-bubble-prompt {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(24, 20, 37, 0.14);
+  font-family: var(--font-pixel);
+}
+
+.cat-mood-chip {
+  flex: 1 1 0;
+  min-width: 52px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-subtle);
+  color: var(--c-ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  font-weight: 700;
+  transition: transform 0.1s ease-out, background 0.12s ease-out;
+}
+
+.cat-mood-chip:active {
+  transform: scale(0.96);
+}
+
+.cat-mood-dismiss {
+  background: transparent;
+  border: none;
+  color: var(--c-gray-dark);
+  font-family: var(--font-pixel);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 8px;
+}
+
+body.dark-mode .cat-mood-bubble-prompt {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+body.dark-mode .cat-mood-chip {
+  background: #2D2742;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #F4EFE6;
+}
+
+body.dark-mode .cat-mood-dismiss {
+  color: #B5AAC7;
 }

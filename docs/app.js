@@ -1017,6 +1017,10 @@ function formatDelayDelta(lateMinutes, tolerance = 10) {
   return { label: `Atraso de ${d}`, tone: 'late', short: `+${d}` };
 }
 
+function isRealUserCheckIn(chk) {
+  return Boolean(chk && !chk.isSeed && (chk.recordedByUser === true || chk.id !== 'chk_occ-1'));
+}
+
 function extractArrivalHHMM(occ, checkIn) {
   const raw = (checkIn && checkIn.actualAt) || (occ && occ.completedAt) || '';
   if (typeof raw === 'string' && raw.length >= 16) {
@@ -1143,12 +1147,14 @@ const state = {
     { id: 'occ-3', title: 'Organizar Escrivaninha', effort: 'P', reward: 5, time: '20:00', plannedStart: '2026-10-25T20:00:00', plannedZone: 'America/Sao_Paulo', plannedMinutes: 15, category: 'CUIDAR_CASA', recurrenceRule: 'Todos os dias', goalId: null, stepId: null, state: 'pending', delayMin: 0, rescheduledFromId: null, createdAt: '2026-10-25T08:00:00Z' }
   ],
   checkIns: [
-    { id: 'chk_occ-1', commitmentId: 'occ-1', actualAt: '2026-10-25T13:55:00Z', retroactive: false, lateMinutes: -5 }
+    { id: 'chk_occ-1', commitmentId: 'occ-1', actualAt: '2026-10-25T13:55:00Z', retroactive: false, lateMinutes: -5, isSeed: true }
   ],
   rewardEvents: [],
   dayClosures: [],
   weeklyLogs: [],
   moodLog: [],
+  moodPromptDismissedDay: null,
+  lojaSubTab: 'all',
   scheduledStepPreFill: null,
   editingStepId: null,
   activeStepPrompt: null,
@@ -1582,6 +1588,7 @@ function saveStateToDeviceStorage() {
       dayClosures: state.dayClosures || [],
       weeklyLogs: state.weeklyLogs || [],
       moodLog: state.moodLog || [],
+      moodPromptDismissedDay: state.moodPromptDismissedDay || null,
       habits: state.habits,
       goals: state.goals,
       briefing: state.briefing,
@@ -1645,6 +1652,7 @@ function loadStateFromDeviceStorage() {
     if (Array.isArray(data.moodLog)) {
       state.moodLog = (typeof CatLineMoodEngine !== 'undefined') ? CatLineMoodEngine.sanitizeLog(data.moodLog) : data.moodLog;
     }
+    if (data.moodPromptDismissedDay !== undefined) state.moodPromptDismissedDay = data.moodPromptDismissedDay;
 
     if (data.currencies) state.currencies = { ...state.currencies, ...data.currencies };
     if (data.selectedGoalId) state.selectedGoalId = data.selectedGoalId;
@@ -2755,9 +2763,9 @@ class AppUI {
     // 5 Abas Ergonômicas que cabem em qualquer celular de 360px sem rolagem!
     const navItems = [
       { id: 'hoje', icon: '🏠', label: 'Hoje', matchTabs: ['hoje'] },
-      { id: 'rotina', icon: '📅', label: 'Rotina', matchTabs: ['rotina', 'agenda', 'habitos'] },
+      { id: 'rotina', icon: '📅', label: 'Compromissos', matchTabs: ['rotina', 'agenda', 'habitos'] },
       { id: 'metas', icon: '🎯', label: 'Metas', matchTabs: ['metas'] },
-      { id: 'loja', icon: '🐱', label: 'Gatinha', matchTabs: ['loja'] },
+      { id: 'loja', icon: '🛍️', label: 'Loja', matchTabs: ['loja'] },
       { id: 'mais', icon: '✨', label: 'Mais', matchTabs: ['mais', 'insights', 'conversa', 'foco'] }
     ];
 
@@ -2813,10 +2821,6 @@ class AppUI {
   }
 
   renderTabHoje() {
-    const selectedGoal = getSelectedGoal();
-    const selectedPalette = getYarnPalette(selectedGoal.yarnColorId);
-    const woundPct = Math.round(getWoundFractionByTime(selectedGoal) * 100);
-
     this.contentEl.innerHTML = `
       ${state.availableUpdate ? `
         <div class="pixel-card cream" style="border-left: 5px solid #27ae60; margin-bottom: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
@@ -2827,15 +2831,16 @@ class AppUI {
           </div>
         </div>
       ` : ''}
-      <!-- Balão de Fala com a Gatinha -->
+      <!-- Balão de Fala com a Gatinha (com check-in de humor ocasional) -->
       <div class="speech-bubble-container">
-        <div class="speech-bubble-box" id="speech-bubble-text">${escHtml(state.cat.speechText)}</div>
+        <div class="speech-bubble-box" id="speech-bubble-text">
+          <div>${escHtml(state.cat.speechText)}</div>
+          ${this.renderCatMoodBubblePromptHtml()}
+        </div>
         <div class="speech-bubble-tail"></div>
       </div>
 
-      ${this.renderMoodCardHtml()}
-
-      <!-- Banner Dinâmico: Espelho da Rotina da Cliente -->
+      <!-- Banner Dinâmico: só aparece quando há tarefa em execução manual -->
       ${(() => {
         let activeObj = null;
         if (state.activeExecutionId) {
@@ -2847,6 +2852,7 @@ class AppUI {
             if (o) activeObj = { id: o.id, type: "occurrence", title: o.title, cat: detectTaskCategory(o) };
           }
         }
+        if (!activeObj) return '';
         const catLabels = {
           ESTUDO: "📖 Estudando",
           TREINO: "🏃‍♀️ Treinando",
@@ -2855,36 +2861,31 @@ class AppUI {
           COMENDO_BEBENDO: "💧 Comendo e bebendo",
           DESCANSO_SONO: "💤 Descansando"
         };
-        const statusLabel = activeObj ? (catLabels[activeObj.cat] || "🐾 Focando com você") : "🧶 Modo Livre";
+        const statusLabel = catLabels[activeObj.cat] || "🐾 Focando com você";
 
         return `
-          <div class="pixel-card active-now-card" style="margin-bottom: 8px; border-left: 6px solid ${activeObj ? PALETTE.leafGreen : PALETTE.orange}; background: ${activeObj ? "#f0fff4" : "#fff"};">
+          <div class="pixel-card active-now-card" style="margin-bottom: 8px; border-left: 6px solid ${PALETTE.leafGreen}; background: #f0fff4;">
             <div class="mobile-stack-card">
               <div class="mobile-stack-info">
-                <span style="font-size: 11px; font-weight: 700; color: ${activeObj ? PALETTE.leafGreen : PALETTE.orange}; letter-spacing: 0.5px;">⚡ FAZENDO AGORA COM A GATINHA:</span>
+                <span style="font-size: 11px; font-weight: 700; color: ${PALETTE.leafGreen}; letter-spacing: 0.5px;">⚡ FAZENDO AGORA COM A GATINHA</span>
                 <div style="font-size: 16px; font-weight: 700; color: ${PALETTE.ink}; margin-top: 2px; line-height: 1.25;">
-                  ${activeObj ? escHtml(activeObj.title) : "Nenhuma tarefa em execução manual"}
+                  ${escHtml(activeObj.title)}
                 </div>
                 <span style="font-size: 13px; color: ${PALETTE.cozyPurple}; font-weight: 700; display: block; margin-top: 2px;">
                   ${statusLabel}
                 </span>
               </div>
-              ${activeObj
-                ? `
-                  <div class="mobile-action-grid-3">
-                    <button class="pixel-btn btn-sm btn-green" onclick="${activeObj.type === "habit" ? `window.app.completeHabit('${activeObj.id}')` : `window.app.markDone('${activeObj.id}')`}">✓ Feito</button>
-                    <button class="pixel-btn btn-sm btn-purple" onclick="window.app.openFocusTimer(25)" title="Iniciar temporizador Pomodoro">🧶 Pomodoro</button>
-                    <button class="pixel-btn btn-sm btn-secondary" onclick="window.app.stopActiveExecution()" title="Pausar execução">⏸️ Pausar</button>
-                  </div>
-                `
-                : ""
-              }
+              <div class="mobile-action-grid-3">
+                <button class="pixel-btn btn-sm btn-green" onclick="${activeObj.type === "habit" ? `window.app.completeHabit('${activeObj.id}')` : `window.app.markDone('${activeObj.id}')`}">✓ Feito</button>
+                <button class="pixel-btn btn-sm btn-purple" onclick="window.app.openFocusTimer(25)" title="Iniciar temporizador Pomodoro">🧶 Pomodoro</button>
+                <button class="pixel-btn btn-sm btn-secondary" onclick="window.app.stopActiveExecution()" title="Pausar execução">⏸️ Pausar</button>
+              </div>
             </div>
           </div>
         `;
       })()}
 
-      <!-- Cena Canvas da Gatinha Caminhando e Brincando com o Novelo na Mão -->
+      <!-- Cena Canvas da Gatinha Caminhando e Brincando -->
       <div class="scene-canvas-container" id="scene-container">
         <canvas id="scene-canvas"></canvas>
       </div>
@@ -2893,63 +2894,12 @@ class AppUI {
       ${this.renderReplanCard()}
       ${this.renderCalibrationCard()}
 
-      <!-- Card do Briefing Mensal & Planejamento de Rotina -->
-      <div class="pixel-card cream" style="border: 3px solid ${PALETTE.cozyPurple}; box-shadow: 3px 3px 0 ${PALETTE.cozyPurple};">
-        <div class="mobile-stack-card">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 24px; flex-shrink: 0;">📝</span>
-            <div style="flex: 1; min-width: 0;">
-              <strong style="font-size: 15px; display: block;">Briefing Mensal · Rotina & Metas</strong>
-              <span style="font-size: 12px; color: ${PALETTE.grayDark};">Último: ${state.briefing.lastCompletedDate} · Planeje ou edite sua rotina</span>
-            </div>
-          </div>
-          <button class="pixel-btn btn-sm btn-purple" style="width: 100%; margin-top: 2px;" onclick="window.app.startBriefing()">
-            📝 ${state.briefing.hasDoneOnce ? 'Editar Briefing Mensal' : 'Fazer Briefing Mensal'}
-          </button>
-        </div>
-      </div>
-
-      <!-- Seletor de Novelinhos por Meta (Muda a cor na mão da gatinha + Enrola com o tempo) -->
-      <div class="goal-yarn-selector">
-        <div class="goal-yarn-selector-title">
-          <span>🧶 Novelo na Mão da Gatinha</span>
-        </div>
-        <div class="goal-yarn-chips">
-          ${state.goals.map(g => {
-            const isSel = g.id === state.selectedGoalId;
-            return `
-              <button class="yarn-chip ${isSel ? 'selected' : ''}" onclick="window.app.selectGoalYarn('${g.id}')">
-                <canvas class="yarn-color-dot mini-yarn-canvas" width="22" height="22" data-color="${g.yarnColorId}"></canvas>
-                <span>${escHtml(g.title)}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
-
-        <!-- Animação 8-bit do Novelo se Enrolando com o Fio à medida que o tempo da meta esgota -->
-        <div class="novelo-bar-wrap" style="margin-top: 6px;">
-          <div class="flex-row space-between">
-            <span class="novelo-bar-label">⏳ Tempo restante: <strong id="goal-timer-${selectedGoal.id}">${formatRemainingTime(selectedGoal.remainingSeconds)}</strong></span>
-            <span style="font-size: 15px; font-weight: 700; color: ${selectedPalette.shadow};" id="goal-timepct-${selectedGoal.id}">${woundPct}% enrolado</span>
-          </div>
-          <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px;">
-            <canvas class="novelo-winding-canvas" data-goal-id="${selectedGoal.id}" style="width: 100%; height: 50px;"></canvas>
-            ${IS_RELEASE ? '' : `
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-                <button class="pixel-btn btn-sm" onclick="window.app.advanceGoalsTime(900)" title="Avançar 15 minutos">⏳ Avançar 15m</button>
-                <button class="pixel-btn btn-sm btn-gold" onclick="window.app.advanceGoalsTime(86400)" title="Avançar 1 dia">⏳ Avançar 1 Dia</button>
-              </div>
-            `}
-          </div>
-        </div>
-      </div>
-
-      <!-- Linha do Tempo Vertical Unificada do Dia (Compromissos + Hábitos) com Gestos Swipe -->
+      <!-- O que fazer hoje -->
       <div class="pixel-card">
         <div class="mobile-stack-card" style="margin-bottom: 4px;">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
             <div>
-              <h4 style="margin-bottom: 2px;">⏳ Linha do Tempo de Hoje · ${state.occurrences.filter(o => o.state === 'FEITO').length + state.habits.filter(h => h.completed).length} de ${state.occurrences.length + state.habits.length} feitos</h4>
+              <h4 style="margin-bottom: 2px;">✨ O que fazer · ${state.occurrences.filter(o => o.state === 'FEITO' || o.state === 'done').length + state.habits.filter(h => h.completed).length} de ${state.occurrences.length + state.habits.length} feitos</h4>
               <span style="font-size: 12px; color: ${PALETTE.grayDark};">Compromissos e Hábitos ordenados por horário</span>
             </div>
             <div style="display: flex; gap: 6px; flex-shrink: 0;">
@@ -2967,25 +2917,6 @@ class AppUI {
 
         <div class="timeline-section-wrap" id="hoje-timeline-list">
           ${this.buildUnifiedTimelineHtml()}
-        </div>
-      </div>
-
-      ${this.renderLockedAppsVaultCard('hoje')}
-
-      <div class="pixel-card" style="margin-top: 12px; background: #fffdf5; border: 2px solid ${PALETTE.orange};">
-        <div class="mobile-stack-card">
-          <div>
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <span style="font-size: 20px;">🎁</span>
-              <strong style="font-size: 15px; color: ${PALETTE.orange};">Mimos da Vida Real</strong>
-            </div>
-            <p style="font-size: 13px; color: ${PALETTE.ink}; margin: 4px 0 0 0;">
-              Você acumulou <strong>${state.currencies.peixinhos} 🐟</strong>! Que tal se presentear com algo que você ama?
-            </p>
-          </div>
-          <button class="pixel-btn btn-sm btn-gold" onclick="window.app.switchTab('loja')" style="width: 100%;">
-            🎁 Ver Mimos & Me Presentear
-          </button>
         </div>
       </div>
     `;
@@ -3200,6 +3131,7 @@ class AppUI {
     occ.state = 'done';
     occ.completedAt = actualIso;
     occ.delayMin = lateMinutes;
+    occ.hasRealArrival = true;
 
     if (state.activeExecutionId === id) {
       if (occ.startedAt) {
@@ -3215,14 +3147,23 @@ class AppUI {
 
     if (!state.checkIns) state.checkIns = [];
     const existingChk = state.checkIns.find(c => c.commitmentId === occ.id);
-    const checkInRecord = existingChk || {
-      id: 'chk_' + occ.id + '_' + Clock.now(),
-      commitmentId: occ.id,
-      actualAt: actualIso,
-      retroactive: false,
-      lateMinutes: lateMinutes
-    };
-    if (!existingChk) {
+    let checkInRecord = existingChk;
+    if (existingChk) {
+      existingChk.actualAt = actualIso;
+      existingChk.lateMinutes = lateMinutes;
+      existingChk.retroactive = false;
+      existingChk.isSeed = false;
+      existingChk.recordedByUser = true;
+    } else {
+      checkInRecord = {
+        id: 'chk_' + occ.id + '_' + Clock.now(),
+        commitmentId: occ.id,
+        actualAt: actualIso,
+        retroactive: false,
+        lateMinutes: lateMinutes,
+        isSeed: false,
+        recordedByUser: true
+      };
       state.checkIns.push(checkInRecord);
     }
 
@@ -3409,6 +3350,7 @@ class AppUI {
     occ.state = 'done';
     occ.completedAt = actualIso;
     occ.delayMin = lateMinutes;
+    occ.hasRealArrival = true;
 
     if (!occ.actualDuration) {
       occ.actualDuration = occ.estimatedDuration || occ.plannedMinutes || (occ.effort === 'G' ? 60 : (occ.effort === 'M' ? 30 : 15));
@@ -3419,6 +3361,8 @@ class AppUI {
     if (existingChk && isEditing) {
       existingChk.actualAt = actualIso;
       existingChk.lateMinutes = lateMinutes;
+      existingChk.isSeed = false;
+      existingChk.recordedByUser = true;
     } else {
       this.recordDurationSample(occ);
       const checkInRecord = {
@@ -3426,7 +3370,9 @@ class AppUI {
         commitmentId: occ.id,
         actualAt: actualIso,
         retroactive: true,
-        lateMinutes: lateMinutes
+        lateMinutes: lateMinutes,
+        isSeed: false,
+        recordedByUser: true
       };
       state.checkIns.push(checkInRecord);
 
@@ -4790,7 +4736,42 @@ class AppUI {
     this.renderActiveTab();
   }
 
-  // Check-in de humor diário (módulo HUMOR, AD-11)
+  // Check-in de humor ocasional no balão da gatinha (módulo HUMOR, AD-11)
+  shouldShowOccasionalMoodPrompt() {
+    if (typeof CatLineMoodEngine === 'undefined' || state.flags.HUMOR === false) return false;
+    if (CatLineMoodEngine.getMoodForDay(state.moodLog, state.dayKey)) return false;
+    if (state.moodPromptDismissedDay === state.dayKey) return false;
+    if ((state.moodLog || []).length === 0) return true;
+    const dayNum = parseInt(String(state.dayKey || '').slice(-2), 10);
+    return !isNaN(dayNum) && (dayNum % 2 === 0);
+  }
+
+  dismissMoodPromptToday() {
+    state.moodPromptDismissedDay = state.dayKey;
+    audio.playBlip();
+    this.persist();
+    this.renderActiveTab();
+  }
+
+  renderCatMoodBubblePromptHtml() {
+    if (!this.shouldShowOccasionalMoodPrompt()) return '';
+    const buttons = CatLineMoodEngine.LEVELS.map(l => `
+      <button class="cat-mood-chip" onclick="window.app.setMood(${l.level})" aria-label="${escHtml(l.label)}">
+        <span style="font-size: 20px; line-height: 1;">${l.emoji}</span>
+        <span>${escHtml(l.label)}</span>
+      </button>
+    `).join('');
+    return `
+      <div class="cat-mood-bubble-prompt">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <span style="font-size:13px; font-weight:700; color:${PALETTE.cozyPurple};">Miau! Como você está se sentindo hoje?</span>
+          <button class="cat-mood-dismiss" onclick="window.app.dismissMoodPromptToday()">Depois</button>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">${buttons}</div>
+      </div>
+    `;
+  }
+
   renderMoodCardHtml() {
     if (state.flags.HUMOR === false || typeof CatLineMoodEngine === 'undefined') return '';
     const today = CatLineMoodEngine.getMoodForDay(state.moodLog, state.dayKey);
@@ -6067,6 +6048,7 @@ class AppUI {
       dayClosures: state.dayClosures || [],
       weeklyLogs: state.weeklyLogs || [],
       moodLog: state.moodLog || [],
+      moodPromptDismissedDay: state.moodPromptDismissedDay || null,
       habits: state.habits
     };
 
@@ -6167,19 +6149,25 @@ class AppUI {
 
   renderTabInsights() {
     const period = state.analyticsPeriod || '7d';
-    const dataPoints = state.analyticsData[period] || state.analyticsData['7d'];
     const daysLabel = period === '30d' ? '30 Dias' : (period === '14d' ? '14 Dias' : '7 Dias');
+    const tol = (state.commitmentsConfig && state.commitmentsConfig.punctuality) ? state.commitmentsConfig.punctuality.toleranceMinutes : 10;
 
-    // Cálculos de Analytics
-    const onTimeCount = dataPoints.filter(d => d <= 5).length;
-    const onTimePct = Math.round((onTimeCount / dataPoints.length) * 100);
+    // Cálculos reais baseados apenas nos check-ins registrados pela usuária
+    const realCheckIns = (state.checkIns || []).filter(isRealUserCheckIn);
+    const dataPoints = realCheckIns.map(c => Number.isFinite(c.lateMinutes) ? c.lateMinutes : 0);
+    const onTimeCount = dataPoints.filter(d => d <= tol).length;
+    const onTimePct = dataPoints.length > 0 ? Math.round((onTimeCount / dataPoints.length) * 100) : 0;
     const sorted = [...dataPoints].sort((a, b) => a - b);
-    const medianDelay = sorted[Math.floor(sorted.length / 2)];
+    const medianDelay = sorted.length > 0 ? sorted[Math.floor(sorted.length / 2)] : 0;
     const habitsCompleted = state.habits.filter(h => h.completed).length;
-    const habitsPct = state.habits.length > 0 ? Math.round((habitsCompleted / state.habits.length) * 100) : 100;
-    const isTargetMet = medianDelay <= state.overcomingTargetMin;
+    const habitsPct = state.habits.length > 0 ? Math.round((habitsCompleted / state.habits.length) * 100) : 0;
+    const realFishEarned = (state.rewardEvents || []).reduce((acc, ev) => acc + (ev.fish || 0), 0);
+    const isTargetMet = dataPoints.length > 0 && medianDelay <= state.overcomingTargetMin;
 
     this.contentEl.innerHTML = `
+      <!-- Resumo Real de Chegadas e Atrasos -->
+      ${this.renderDailyPunctualityCard()}
+
       <!-- Seletor de Período -->
       <div class="analytics-period-bar">
         <button class="period-pill ${period === '7d' ? 'active' : ''}" onclick="window.app.setAnalyticsPeriod('7d')">7 Dias</button>
@@ -6194,17 +6182,17 @@ class AppUI {
       ${this.renderWeeklyLogCard()}
       ${this.renderDelayBreakdownCard()}
 
-      <!-- Grid de Indicadores Principais -->
+      <!-- Grid de Indicadores Reais -->
       <div class="analytics-stat-grid">
         <div class="stat-pill-card">
           <span class="stat-pill-title">TAXA NO PRAZO</span>
-          <span class="stat-pill-value">${onTimePct}%</span>
-          <span class="stat-pill-sub">${onTimeCount} de ${dataPoints.length} dias no prazo</span>
+          <span class="stat-pill-value">${dataPoints.length > 0 ? onTimePct + '%' : '—'}</span>
+          <span class="stat-pill-sub">${dataPoints.length > 0 ? `${onTimeCount} de ${dataPoints.length} chegadas no prazo` : 'Sem chegadas registradas'}</span>
         </div>
         <div class="stat-pill-card">
           <span class="stat-pill-title">MEDIANA DE ATRASO</span>
-          <span class="stat-pill-value" style="color: ${medianDelay <= 5 ? PALETTE.leafGreen : PALETTE.alertRed};">${medianDelay} min</span>
-          <span class="stat-pill-sub">Tolerância: até 5 min</span>
+          <span class="stat-pill-value" style="color: ${medianDelay <= tol ? PALETTE.leafGreen : PALETTE.alertRed};">${dataPoints.length > 0 ? medianDelay + ' min' : '—'}</span>
+          <span class="stat-pill-sub">Tolerância: até ${tol} min</span>
         </div>
         <div class="stat-pill-card">
           <span class="stat-pill-title">CONSISTÊNCIA HÁBITOS</span>
@@ -6213,7 +6201,7 @@ class AppUI {
         </div>
         <div class="stat-pill-card">
           <span class="stat-pill-title">ECONOMIA DO PERÍODO</span>
-          <span class="stat-pill-value" style="color: ${PALETTE.goldenYarn};">+${dataPoints.length * 15}🐟</span>
+          <span class="stat-pill-value" style="color: ${PALETTE.goldenYarn};">+${realFishEarned}🐟</span>
           <span class="stat-pill-sub">${state.currencies.novelosDourados} 🧶 Dourados</span>
         </div>
       </div>
@@ -6239,18 +6227,36 @@ class AppUI {
       <div class="pixel-card">
         <h4>⏰ Horários Críticos do Dia</h4>
         <p style="font-size: 13px; color: ${PALETTE.grayDark}; margin-bottom: 6px;">Onde você é mais pontual vs onde ocorrem atrasos:</p>
-        <div class="heatmap-list">
-          ${state.analyticsData.periodsOfDay.map(p => `
-            <div class="heatmap-row">
-              <span class="heatmap-label">${escHtml(p.name.split(' ')[0])}</span>
-              <div class="heatmap-track">
-                <div class="heatmap-fill" style="width: ${p.pct}%; background: ${p.color};"></div>
-              </div>
-              <span class="heatmap-val">${p.pct}%</span>
-              <span style="font-size: 11px; color: ${PALETTE.grayDark}; width: 80px;">Méd: ${p.avgDelay}</span>
-            </div>
-          `).join('')}
-        </div>
+        ${realCheckIns.length === 0 ? `
+          <span style="font-size: 12.5px; color: ${PALETTE.grayDark};">Registre chegadas nos compromissos para ver seus horários com mais atrasos.</span>
+        ` : `
+          <div class="heatmap-list">
+            ${[
+              { name: 'Manhã', minH: 6, maxH: 12, color: '#63AB3F' },
+              { name: 'Tarde', minH: 12, maxH: 18, color: '#DF8F49' },
+              { name: 'Noite', minH: 18, maxH: 24, color: '#D95763' },
+              { name: 'Madrugada', minH: 0, maxH: 6, color: '#5A4E7C' }
+            ].map(slot => {
+              const items = realCheckIns.filter(c => {
+                const occ = (state.occurrences || []).find(o => o.id === c.commitmentId);
+                const hh = parseInt(String((occ && occ.time) || '12:00').slice(0, 2), 10);
+                return !isNaN(hh) && hh >= slot.minH && hh < slot.maxH;
+              });
+              const pct = items.length > 0 ? Math.round((items.filter(c => (c.lateMinutes || 0) <= tol).length / items.length) * 100) : 0;
+              const avg = items.length > 0 ? Math.round(items.reduce((a, c) => a + (c.lateMinutes || 0), 0) / items.length) : 0;
+              return `
+                <div class="heatmap-row">
+                  <span class="heatmap-label">${escHtml(slot.name)}</span>
+                  <div class="heatmap-track">
+                    <div class="heatmap-fill" style="width: ${pct}%; background: ${slot.color};"></div>
+                  </div>
+                  <span class="heatmap-val">${items.length > 0 ? pct + '%' : '—'}</span>
+                  <span style="font-size: 11px; color: ${PALETTE.grayDark}; width: 80px;">${items.length > 0 ? 'Méd: ' + avg + ' min' : 'Sem dados'}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
       </div>
 
       <!-- Desafio de Superação de Atraso -->
@@ -6319,7 +6325,13 @@ class AppUI {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    const points = state.analyticsData[period] || state.analyticsData['7d'];
+    const points = (state.checkIns || []).filter(isRealUserCheckIn).map(c => Number.isFinite(c.lateMinutes) ? c.lateMinutes : 0);
+    if (points.length === 0) {
+      ctx.fillStyle = PALETTE.grayDark;
+      ctx.font = '13px sans-serif';
+      ctx.fillText('Registre chegadas para desenhar seu fio real.', 14, 42);
+      return;
+    }
     const stepX = (canvas.width - 36) / Math.max(1, points.length - 1);
 
     // Desenha o Fio de Lã Rosa
@@ -6383,7 +6395,16 @@ class AppUI {
     });
   }
 
+  setLojaSubTab(sub) {
+    state.lojaSubTab = sub;
+    audio.playBlip();
+    this.renderTabLoja();
+  }
+
   renderTabLoja() {
+    const sub = state.lojaSubTab || 'all';
+    const showMimos = sub === 'all' || sub === 'mimos';
+    const showGatinha = sub === 'all' || sub === 'gatinha';
     const shopItems = [
       { id: 'laco_rosa', name: 'Laço Rosa Pixel', desc: 'Clássico charmoso na orelhinha', cost: 0, icon: '🎀', isConsumable: false },
       { id: 'coroa_ouro', name: 'Coroa Dourada Real', desc: 'Coroa de princesa com rubi central', cost: 120, icon: '👑', isConsumable: false },
@@ -6414,9 +6435,14 @@ class AppUI {
         </div>
       ` : ''}
 
-      <!-- SEÇÃO 0: COFRE DE REDES SOCIAIS TRANCADAS (DESTRAVAR COMO RECOMPENSA) -->
-      ${this.renderLockedAppsVaultCard('loja')}
+      <!-- FILTRO DA LOJA (MIMOS DA VIDA REAL + COISAS DA GATINHA) -->
+      <div class="subnav-pills-bar" style="margin-bottom: 12px;">
+        <button class="subnav-pill-btn ${sub === 'all' ? 'active' : ''}" onclick="window.app.setLojaSubTab('all')">🛍️ Tudo</button>
+        <button class="subnav-pill-btn ${sub === 'mimos' ? 'active' : ''}" onclick="window.app.setLojaSubTab('mimos')">🎁 Mimos da Vida Real</button>
+        <button class="subnav-pill-btn ${sub === 'gatinha' ? 'active' : ''}" onclick="window.app.setLojaSubTab('gatinha')">🐱 Coisas da Gatinha</button>
+      </div>
 
+      ${showMimos ? `
       <!-- SEÇÃO 1: MIMOS DA VIDA REAL -->
       <div class="pixel-card" style="border-left: 6px solid ${PALETTE.orange}; margin-bottom: 14px;">
         <div class="flex-row space-between" style="align-items: center; margin-bottom: 6px;">
@@ -6541,11 +6567,13 @@ class AppUI {
           </div>
         </div>
       </div>
+      ` : ''}
 
-      <!-- SEÇÃO 2: LOJINHA DA GATINHA -->
+      ${showGatinha ? `
+      <!-- SEÇÃO 2: COISAS DA GATINHA -->
       <div class="pixel-card">
         <div class="flex-row space-between" style="align-items: center;">
-          <h4>🛍️ Lojinha da Gatinha</h4>
+          <h4>🐱 Coisas da Gatinha</h4>
           <span style="font-size: 13px; font-weight: 700; color: ${PALETTE.orange};">Saldo: ${state.currencies.peixinhos}🐟 · ${state.currencies.vinculo}♥</span>
         </div>
         <p style="font-size: 13px; color: ${PALETTE.grayDark}; margin-bottom: 10px;">Personalize a gatinha. Os itens equipados aparecem no sprite em tempo real:</p>
@@ -6590,15 +6618,7 @@ class AppUI {
           }).join('')}
         </div>
       </div>
-
-      <!-- SEÇÃO 3: MODO DESCANSO -->
-      <div class="pixel-card cream">
-        <h4>Modo Descanso</h4>
-        <p>Pausa o tempo das metas, sequências e humor sem perda para dias de folga:</p>
-        <button class="pixel-btn btn-purple" style="margin-top: 8px;" onclick="window.app.toggleRestMode()">
-          ${state.cat.isRestMode ? 'Desativar Modo Descanso' : 'Ativar Modo Descanso'}
-        </button>
-      </div>
+      ` : ''}
     `;
   }
 
@@ -8602,7 +8622,9 @@ class AppUI {
     const tol = (state.commitmentsConfig && state.commitmentsConfig.punctuality) ? state.commitmentsConfig.punctuality.toleranceMinutes : 10;
     const doneWithArrival = occs.filter(o => {
       const st = String(o.state || 'pending').toLowerCase();
-      return st === 'done' || st === 'feito';
+      if (st !== 'done' && st !== 'feito') return false;
+      const chk = (state.checkIns || []).filter(c => c.commitmentId === o.id).slice(-1)[0];
+      return isRealUserCheckIn(chk) || o.hasRealArrival === true;
     }).map(o => {
       const chk = (state.checkIns || []).filter(c => c.commitmentId === o.id).slice(-1)[0];
       const late = (chk && typeof chk.lateMinutes === 'number') ? chk.lateMinutes : (Number.isFinite(o.delayMin) ? o.delayMin : 0);
@@ -8619,10 +8641,10 @@ class AppUI {
       return `
         <div class="punctuality-summary-card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <strong style="font-size:13.5px;">⏱️ Pontualidade e Atrasos de Hoje</strong>
-            <span style="font-size:12px; color:${PALETTE.grayDark};">0 de ${occs.length} chegadas</span>
+            <strong style="font-size:13.5px;">⏱️ Chegadas de Hoje</strong>
+            <span style="font-size:12px; color:${PALETTE.grayDark};">Nenhuma chegada registrada ainda</span>
           </div>
-          <span style="font-size:12.5px; color:${PALETTE.grayDark};">Toque em Cheguei agora ou Informar hora para acompanhar a diferença dos seus prazos.</span>
+          <span style="font-size:12.5px; color:${PALETTE.grayDark};">Toque em Cheguei agora ou Informar hora em um compromisso para acompanhar a diferença dos seus prazos.</span>
         </div>
       `;
     }
@@ -8817,17 +8839,20 @@ class AppUI {
 
         if (normSt === 'done') {
           const chk = (state.checkIns || []).filter(c => c.commitmentId === o.id).slice(-1)[0];
-          const tol = (state.commitmentsConfig && state.commitmentsConfig.punctuality) ? state.commitmentsConfig.punctuality.toleranceMinutes : 10;
-          const lateVal = (chk && typeof chk.lateMinutes === 'number') ? chk.lateMinutes : (Number.isFinite(o.delayMin) ? o.delayMin : 0);
-          const arrivalHHMM = extractArrivalHHMM(o, chk);
-          const diff = formatDelayDelta(lateVal, tol);
-          arrivalDiffHtml = `
-            <div class="arrival-diff-box">
-              <span class="arrival-time-pair">Prazo ${o.time || '12:00'} → Cheguei ${arrivalHHMM}</span>
-              <span class="delay-pill delay-pill-${diff.tone}">${diff.label}</span>
-            </div>
-          `;
-          if (chk && chk.actualAt) {
+          const hasReal = isRealUserCheckIn(chk) || o.hasRealArrival === true;
+          if (hasReal) {
+            const tol = (state.commitmentsConfig && state.commitmentsConfig.punctuality) ? state.commitmentsConfig.punctuality.toleranceMinutes : 10;
+            const lateVal = (chk && typeof chk.lateMinutes === 'number') ? chk.lateMinutes : (Number.isFinite(o.delayMin) ? o.delayMin : 0);
+            const arrivalHHMM = extractArrivalHHMM(o, chk);
+            const diff = formatDelayDelta(lateVal, tol);
+            arrivalDiffHtml = `
+              <div class="arrival-diff-box">
+                <span class="arrival-time-pair">Prazo ${o.time || '12:00'} → Cheguei ${arrivalHHMM}</span>
+                <span class="delay-pill delay-pill-${diff.tone}">${diff.label}</span>
+              </div>
+            `;
+          }
+          if (chk && chk.actualAt && hasReal) {
             const chkEpoch = typeof chk.actualAt === 'number' ? chk.actualAt : Date.parse(chk.actualAt);
             const elapsed = Math.round((Clock.now() - chkEpoch) / 60000);
             if (elapsed >= 0 && elapsed <= 10) {
@@ -9053,9 +9078,24 @@ class AppUI {
       this.renderTabFoco();
     } else {
       this.renderTabInsights();
-      // Adiciona card de Lembretes Reais e Aparência no topo do O Fio/Mais
-      const notifCardHtml = `
-        <div class="pixel-card cream" style="border-left: 6px solid ${PALETTE.cozyPurple}; margin-bottom: 10px;">
+      const moodSummaryCardHtml = this.renderMoodCardHtml();
+      const extraMaisHtml = `
+        <div class="pixel-card cream" style="margin-bottom: 10px;">
+          <div class="mobile-stack-card">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="font-size: 24px; flex-shrink: 0;">📝</span>
+              <div style="flex: 1; min-width: 0;">
+                <strong style="font-size: 15px; display: block;">Briefing Mensal · Rotina & Metas</strong>
+                <span style="font-size: 12px; color: ${PALETTE.grayDark};">Último: ${state.briefing.lastCompletedDate} · Planeje ou edite sua rotina</span>
+              </div>
+            </div>
+            <button class="pixel-btn btn-sm btn-purple" style="width: 100%; margin-top: 4px;" onclick="window.app.startBriefing()">
+              📝 ${state.briefing.hasDoneOnce ? 'Editar Briefing Mensal' : 'Fazer Briefing Mensal'}
+            </button>
+          </div>
+        </div>
+        ${moodSummaryCardHtml}
+        <div class="pixel-card cream" style="margin-bottom: 10px;">
           <div class="flex-row space-between" style="align-items: center;">
             <div>
               <h4 style="margin-bottom: 2px;">🔔 Lembretes Reais & Acessibilidade</h4>
@@ -9078,20 +9118,27 @@ class AppUI {
             </button>
           </div>
         </div>
+        <div class="pixel-card cream" style="margin-bottom: 10px;">
+          <h4>😴 Modo Descanso</h4>
+          <p style="font-size: 13px; color: ${PALETTE.grayDark};">Pausa o tempo das metas, sequências e humor sem perda para dias de folga.</p>
+          <button class="pixel-btn btn-sm btn-purple" style="margin-top: 8px;" onclick="window.app.toggleRestMode()">
+            ${state.cat.isRestMode ? 'Desativar Modo Descanso' : 'Ativar Modo Descanso'}
+          </button>
+        </div>
       `;
-      this.contentEl.insertAdjacentHTML('afterbegin', notifCardHtml);
+      this.contentEl.insertAdjacentHTML('afterbegin', extraMaisHtml);
     }
 
     const subNavHtml = `
       <div class="subnav-pills-bar" style="margin-bottom: 10px;">
         <button class="subnav-pill-btn ${sub === 'insights' ? 'active' : ''}" onclick="window.app.setMaisSubTab('insights')">
-          📈 O Fio & Backup
+          📈 O Fio & Briefing
         </button>
         <button class="subnav-pill-btn ${sub === 'conversa' ? 'active' : ''}" onclick="window.app.setMaisSubTab('conversa')">
           💬 Chat Gatinha
         </button>
         <button class="subnav-pill-btn ${sub === 'foco' ? 'active' : ''}" onclick="window.app.setMaisSubTab('foco')">
-          🛡️ Foco & Bloqueio
+          🛡️ Apps Trancados
         </button>
       </div>
     `;
@@ -9692,7 +9739,7 @@ class AppUI {
   }
 
   async checkAppUpdate() {
-    const APP_VERSION = '3.4.0';
+    const APP_VERSION = '3.5.0';
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     try {
       const res = await fetch('https://api.github.com/repos/MarxPao/cat-line/releases/latest', { cache: 'no-store' });
