@@ -2551,6 +2551,8 @@ body.dark-mode .nav-item.active {
 }
 
 .speech-bubble-container.in-scene {
+  --bubble-fill: #FFFDF8;
+  --bubble-stroke: #181425;
   position: absolute;
   top: 8px;
   left: 50%;
@@ -2558,47 +2560,67 @@ body.dark-mode .nav-item.active {
   width: auto;
   max-width: calc(100% - 16px);
   margin: 0;
-  padding: 0;
+  padding: 4px 4px 0 4px;
   z-index: 6;
   pointer-events: none;
   align-items: flex-start;
-  transition: left 0.14s ease-out, top 0.14s ease-out;
+  transition: opacity 220ms var(--ease-bubble), transform 220ms var(--ease-bubble), left 0.14s ease-out, top 0.14s ease-out;
+}
+
+.speech-bubble-container.in-scene.is-hidden {
+  opacity: 0;
+  transform: translateY(4px) scale(0.95);
+  pointer-events: none;
+}
+
+.speech-bubble-container.in-scene.is-hidden .speech-bubble-box {
+  pointer-events: none;
 }
 
 .speech-bubble-container.in-scene .speech-bubble-box {
   pointer-events: auto;
   width: fit-content;
-  max-width: min(290px, calc(100vw - 56px));
+  max-width: min(296px, calc(100vw - 56px));
   min-width: 140px;
   min-height: 0;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1.5px solid rgba(24, 20, 37, 0.16);
-  border-radius: 18px;
-  box-shadow: 0 6px 16px rgba(24, 20, 37, 0.16);
-  padding: 8px 13px;
+  background: var(--bubble-fill);
+  border: none;
+  border-radius: 0;
+  box-shadow:
+    0 -2px 0 0 var(--bubble-fill),
+    0 2px 0 0 var(--bubble-fill),
+    -2px 0 0 0 var(--bubble-fill),
+    2px 0 0 0 var(--bubble-fill),
+    -2px -2px 0 0 var(--bubble-stroke),
+    2px -2px 0 0 var(--bubble-stroke),
+    -2px 2px 0 0 var(--bubble-stroke),
+    2px 2px 0 0 var(--bubble-stroke),
+    0 -4px 0 0 var(--bubble-stroke),
+    0 4px 0 0 var(--bubble-stroke),
+    -4px 0 0 0 var(--bubble-stroke),
+    4px 0 0 0 var(--bubble-stroke),
+    4px 6px 0 0 rgba(24, 20, 37, 0.22);
+  padding: 8px 12px;
   text-align: center;
 }
 
 .speech-bubble-container.in-scene .speech-bubble-box.is-interactive {
-  width: min(332px, calc(100vw - 44px));
+  width: min(330px, calc(100vw - 44px));
   max-width: calc(100vw - 44px);
-  padding: 10px 12px;
-  border-radius: 18px;
+  padding: 10px 11px;
+  border-radius: 0;
   text-align: left;
 }
 
-.speech-bubble-container.in-scene .speech-bubble-tail {
+.speech-bubble-container.in-scene .speech-bubble-tail-svg {
+  display: block;
   position: relative;
   left: var(--tail-x, 50%);
-  transform: translateX(-50%) rotate(45deg);
-  width: 12px;
-  height: 12px;
-  margin-top: -7px;
-  background: rgba(255, 255, 255, 0.96);
-  border-right: 1.5px solid rgba(24, 20, 37, 0.16);
-  border-bottom: 1.5px solid rgba(24, 20, 37, 0.16);
-  border-bottom-right-radius: 3px;
+  transform: translateX(-50%);
+  margin-top: 2px;
+  z-index: 4;
   pointer-events: none;
+  overflow: visible;
 }
 
 .speech-bubble-container.in-scene .cat-bubble-copy {
@@ -2607,15 +2629,76 @@ body.dark-mode .nav-item.active {
 }
 
 .speech-bubble-container.in-scene .cat-mood-grid {
-  margin-top: 7px;
+  margin-top: 8px;
   gap: 5px;
 }
 
 .speech-bubble-container.in-scene .cat-mood-chip {
   min-height: 48px;
   padding: 5px 2px;
-  border-radius: 12px;
+  border-radius: 0;
+  border: 2px solid var(--bubble-stroke);
+  background: #FFF4E2;
+  box-shadow: 0 2px 0 var(--bubble-stroke);
   font-size: 10.5px;
+  gap: 2px;
+}
+
+.speech-bubble-container.in-scene .cat-mood-chip:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.speech-bubble-container.in-scene .cat-mood-dismiss {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 6px;
+  border: 2px solid var(--bubble-stroke);
+  border-radius: 0;
+  background: #FFF4E2;
+  color: var(--c-ink);
+  font-size: 12px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cat-chat-fab {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 7;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid #181425;
+  border-radius: 0;
+  background: rgba(255, 253, 248, 0.94);
+  box-shadow: 2px 2px 0 #181425;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.08s ease-out;
+}
+
+.cat-chat-fab:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #181425;
+}
+
+.cat-chat-fab.has-pending::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  background: #DF8F49;
+  border: 2px solid #181425;
 }
 
 .cat-bubble-header {
@@ -2720,16 +2803,27 @@ body.dark-mode .nav-item.active {
   .speech-bubble-container.is-popping .speech-bubble-box {
     animation: none !important;
   }
+  .speech-bubble-container.in-scene {
+    transition: opacity 0.05s linear !important;
+  }
 }
 
-body.dark-mode .speech-bubble-container.in-scene .speech-bubble-box,
+body.dark-mode .speech-bubble-container.in-scene {
+  --bubble-fill: #26203A;
+  --bubble-stroke: #F4C852;
+}
+
+body.dark-mode .speech-bubble-container.in-scene .speech-bubble-box {
+  background: var(--bubble-fill) !important;
+  color: #F4EFE6 !important;
+}
+
 body.dark-mode .speech-bubble-box {
   background: rgba(35, 30, 52, 0.96) !important;
   border-color: rgba(244, 200, 82, 0.32) !important;
   color: #F4EFE6 !important;
 }
 
-body.dark-mode .speech-bubble-container.in-scene .speech-bubble-tail,
 body.dark-mode .speech-bubble-tail {
   background: rgba(35, 30, 52, 0.96) !important;
   border-right-color: rgba(244, 200, 82, 0.32) !important;
@@ -2750,8 +2844,259 @@ body.dark-mode .cat-mood-chip {
   color: #F4EFE6;
 }
 
+body.dark-mode .speech-bubble-container.in-scene .cat-mood-chip,
+body.dark-mode .speech-bubble-container.in-scene .cat-mood-dismiss {
+  background: #332B4D;
+  border-color: #F4C852;
+  color: #F4EFE6;
+}
+
 body.dark-mode .cat-mood-dismiss {
   color: #B5AAC7;
+}
+
+body.dark-mode .cat-chat-fab {
+  background: #26203A;
+  border-color: #F4C852;
+  box-shadow: 2px 2px 0 #181425;
+}
+
+/* Tracker Dedicado de Água & Sono na Aba Hoje */
+.wellness-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wellness-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wellness-card-head h4 {
+  margin: 0;
+}
+
+.wellness-gear-btn {
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-subtle);
+  color: var(--c-ink);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.wellness-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wellness-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wellness-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--c-ink);
+}
+
+.wellness-stat-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wellness-stat {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-ink);
+}
+
+.wellness-pill {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #E0F2FE;
+  color: #0369A1;
+}
+
+.wellness-pill.is-done {
+  background: #DCFCE7;
+  color: #15803D;
+}
+
+.wellness-pill.is-warn {
+  background: #FEF3C7;
+  color: #B45309;
+}
+
+.wellness-pill.is-calm {
+  background: #EDE9FE;
+  color: #5B21B6;
+}
+
+.wellness-bar-track {
+  width: 100%;
+  height: 10px;
+  background: var(--bg-subtle);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+}
+
+.wellness-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 260ms var(--ease-out);
+}
+
+.wellness-bar-fill.water {
+  background: linear-gradient(90deg, #38BDF8, #0EA5E9);
+}
+
+.wellness-bar-fill.water.is-done,
+.wellness-bar-fill.sleep.is-done {
+  background: linear-gradient(90deg, #4ADE80, #22C55E);
+}
+
+.wellness-bar-fill.sleep {
+  background: linear-gradient(90deg, #A78BFA, #6366F1);
+}
+
+.wellness-quick-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 44px;
+  gap: 6px;
+}
+
+.wellness-sleep-presets {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.wellness-sleep-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wellness-chip-btn {
+  min-height: 44px;
+  padding: 6px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-subtle);
+  color: var(--c-ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: transform 0.08s ease-out, background 0.12s ease-out;
+}
+
+.wellness-chip-btn:active {
+  transform: scale(0.96);
+}
+
+.wellness-chip-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.wellness-chip-btn.is-active {
+  background: #6366F1;
+  color: #FFFFFF;
+  border-color: #4F46E5;
+}
+
+.wellness-chip-btn.is-icon {
+  min-width: 44px;
+  padding: 6px;
+}
+
+.wellness-divider {
+  height: 1px;
+  background: var(--border-soft);
+  width: 100%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wellness-chip-btn:not(:disabled):not(.is-active):hover,
+  .wellness-gear-btn:hover {
+    background: #EFE4D4;
+  }
+}
+
+body.dark-mode .wellness-gear-btn,
+body.dark-mode .wellness-chip-btn {
+  background: #2D2742;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #F4EFE6;
+}
+
+body.dark-mode .wellness-chip-btn.is-active {
+  background: #7C3AED;
+  border-color: #A78BFA;
+  color: #FFFFFF;
+}
+
+body.dark-mode .wellness-bar-track {
+  background: #201B31;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+body.dark-mode .wellness-divider {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+body.dark-mode .wellness-stat,
+body.dark-mode .wellness-title {
+  color: #F4EFE6;
+}
+
+body.dark-mode .wellness-pill {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7DD3FC;
+}
+
+body.dark-mode .wellness-pill.is-done {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86EFAC;
+}
+
+body.dark-mode .wellness-pill.is-warn {
+  background: rgba(245, 158, 11, 0.2);
+  color: #FCD34D;
+}
+
+body.dark-mode .wellness-pill.is-calm {
+  background: rgba(167, 139, 250, 0.2);
+  color: #DDD6FE;
 }
 
 </style>
@@ -7448,24 +7793,15 @@ function extractArrivalHHMM(occ, checkIn) {
 }
 
 const CAT_COMPANION_PROMPTS = {
-  sleep: {
-    kind: 'sleep',
-    question: 'Miau! Como você dormiu hoje?',
+  wakeup: {
+    kind: 'wakeup',
+    question: 'Miau! Como você acordou hoje?',
     options: [
-      { id: 'mal', emoji: '😴', label: 'Mal', reply: 'Tudo bem ir bem devagarinho hoje. Estou com você!' },
-      { id: 'pouco', emoji: '🥱', label: 'Pouco', reply: 'Vamos cuidar só do essencial e descansar depois!' },
+      { id: 'cansada', emoji: '😴', label: 'Cansada', reply: 'Tudo bem ir bem devagarinho hoje. Estou com você!' },
+      { id: 'devagar', emoji: '🥱', label: 'Devagar', reply: 'Vamos cuidar só do essencial e descansar depois!' },
       { id: 'ok', emoji: '😐', label: 'Ok', reply: 'Um passo de cada vez e o dia flui com calma.' },
       { id: 'bem', emoji: '🙂', label: 'Bem', reply: 'Que ótimo! Vamos aproveitar essa energia juntinhas!' },
-      { id: 'otimo', emoji: '✨', label: 'Ótimo', reply: 'Energia lá em cima! Vai ser um dia lindo!' }
-    ]
-  },
-  care: {
-    kind: 'care',
-    question: 'Já bebeu água e respirou um pouquinho hoje?',
-    options: [
-      { id: 'bebi', emoji: '💧', label: 'Já bebi!', reply: 'Isso aí! Cuidar do corpo ajuda o foco também!' },
-      { id: 'agora', emoji: '🚰', label: 'Vou agora', reply: 'Boa! Um copinho de água faz maravilhas.' },
-      { id: 'respirar', emoji: '😮‍💨', label: 'Respirar', reply: 'Inspira fundo, solta devagar... tô aqui com você.' }
+      { id: 'animada', emoji: '✨', label: 'Animada', reply: 'Energia lá em cima! Vai ser um dia lindo!' }
     ]
   },
   evening: {
@@ -7473,7 +7809,7 @@ const CAT_COMPANION_PROMPTS = {
     question: 'Miau! Como foi o seu dia hoje?',
     options: [
       { id: 'dificil', emoji: '🌧️', label: 'Difícil', reply: 'Você deu o seu melhor. Agora é hora de acolher e descansar.' },
-      { id: 'cansativo', emoji: '😮‍💨', label: 'Cansativo', reply: 'Missão cumprida por hoje. Merece um descanso bem quentinho!' },
+      { id: 'corrido', emoji: '😮‍💨', label: 'Corrido', reply: 'Missão cumprida por hoje. Merece um descanso bem quentinho!' },
       { id: 'tranquilo', emoji: '🙂', label: 'Tranquilo', reply: 'Que gostoso fechar o dia em paz!' },
       { id: 'bom', emoji: '🌟', label: 'Bom!', reply: 'Que alegria! Fico muito orgulhosa de você!' }
     ]
@@ -7591,6 +7927,12 @@ const state = {
   moodPromptDismissedDay: null,
   catCheckIns: [],
   catPromptDismissed: {},
+  wellness: {
+    waterGoalMl: 2000,
+    sleepGoalHours: 8,
+    daily: {}
+  },
+  activeWellnessGoalModal: false,
   lojaSubTab: 'all',
   scheduledStepPreFill: null,
   editingStepId: null,
@@ -8028,6 +8370,7 @@ function saveStateToDeviceStorage() {
       moodPromptDismissedDay: state.moodPromptDismissedDay || null,
       catCheckIns: state.catCheckIns || [],
       catPromptDismissed: state.catPromptDismissed || {},
+      wellness: state.wellness || { waterGoalMl: 2000, sleepGoalHours: 8, daily: {} },
       habits: state.habits,
       goals: state.goals,
       briefing: state.briefing,
@@ -8094,6 +8437,13 @@ function loadStateFromDeviceStorage() {
     if (data.moodPromptDismissedDay !== undefined) state.moodPromptDismissedDay = data.moodPromptDismissedDay;
     if (Array.isArray(data.catCheckIns)) state.catCheckIns = data.catCheckIns;
     if (data.catPromptDismissed && typeof data.catPromptDismissed === 'object') state.catPromptDismissed = data.catPromptDismissed;
+    if (data.wellness && typeof data.wellness === 'object') {
+      state.wellness = {
+        waterGoalMl: Number(data.wellness.waterGoalMl) || 2000,
+        sleepGoalHours: Number(data.wellness.sleepGoalHours) || 8,
+        daily: (data.wellness.daily && typeof data.wellness.daily === 'object') ? data.wellness.daily : {}
+      };
+    }
 
     if (data.currencies) state.currencies = { ...state.currencies, ...data.currencies };
     if (data.selectedGoalId) state.selectedGoalId = data.selectedGoalId;
@@ -8745,7 +9095,7 @@ class SceneCanvas {
     const isInteractive = Boolean(box && box.classList && typeof box.classList.contains === 'function' && box.classList.contains('is-interactive'));
 
     const leftPx = Math.max(8, Math.min(containerW - bubbleW - 8, Math.round(catCenterX - bubbleW / 2)));
-    const topPx = isInteractive ? 8 : Math.max(6, Math.min(Math.round(catHeadTopY - bubbleH - 10), 108));
+    const topPx = isInteractive ? 8 : Math.max(8, Math.min(Math.round(catHeadTopY - bubbleH - 12), 104));
 
     bubble.style.left = leftPx + 'px';
     bubble.style.top = topPx + 'px';
@@ -9041,6 +9391,8 @@ class AppUI {
     this.navEl = document.getElementById('bottom-nav');
     this.togglesEl = document.getElementById('module-toggles-container');
     this.sceneInstance = null;
+    this._bubbleHideTimer = null;
+    this._bubblePendingDelayMs = 4500;
 
     this.initSidebarControls();
     this.initModuleToggles();
@@ -9294,8 +9646,8 @@ class AppUI {
     this.renderGlobalBlockerModalOverlay();
   }
 
-  renderCatSpeechBubbleHtml() {
-    const prompt = this.getActiveCatCompanionPrompt();
+  renderCatSpeechBubbleHtml(customPrompt = null) {
+    const prompt = customPrompt || this.getActiveCatCompanionPrompt();
     const isInteractive = Boolean(prompt);
     const bodyHtml = prompt
       ? this.renderCatCompanionPromptHtml(prompt)
@@ -9303,15 +9655,122 @@ class AppUI {
 
     return `
       <div class="speech-bubble-container in-scene is-popping" id="cat-speech-bubble">
-        <div class="speech-bubble-box ${isInteractive ? 'is-interactive' : ''}" id="speech-bubble-text" onclick="event.stopPropagation()">
+        <div class="speech-bubble-box ${isInteractive ? 'is-interactive' : ''}" id="speech-bubble-text"
+          onclick="event.stopPropagation()"
+          onmouseenter="window.app.pauseBubbleAutoHide()"
+          onmouseleave="window.app.resumeBubbleAutoHide()"
+          ontouchstart="window.app.pauseBubbleAutoHide()">
           ${bodyHtml}
         </div>
-        <div class="speech-bubble-tail" id="cat-bubble-tail"></div>
+        <svg id="cat-bubble-tail" class="speech-bubble-tail-svg" width="18" height="10" viewBox="0 0 18 10" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="2" y="0" width="14" height="2" fill="var(--bubble-fill)" />
+          <rect x="2" y="2" width="2" height="2" fill="var(--bubble-stroke)" />
+          <rect x="4" y="2" width="10" height="2" fill="var(--bubble-fill)" />
+          <rect x="14" y="2" width="2" height="2" fill="var(--bubble-stroke)" />
+          <rect x="4" y="4" width="2" height="2" fill="var(--bubble-stroke)" />
+          <rect x="6" y="4" width="6" height="2" fill="var(--bubble-fill)" />
+          <rect x="12" y="4" width="2" height="2" fill="var(--bubble-stroke)" />
+          <rect x="6" y="6" width="2" height="2" fill="var(--bubble-stroke)" />
+          <rect x="8" y="6" width="2" height="2" fill="var(--bubble-fill)" />
+          <rect x="10" y="6" width="2" height="2" fill="var(--bubble-stroke)" />
+          <rect x="8" y="8" width="2" height="2" fill="var(--bubble-stroke)" />
+        </svg>
       </div>
     `;
   }
 
+  clearBubbleAutoHide() {
+    if (this._bubbleHideTimer) {
+      clearTimeout(this._bubbleHideTimer);
+      this._bubbleHideTimer = null;
+    }
+  }
+
+  scheduleBubbleAutoHide(delayMs = 4500) {
+    this.clearBubbleAutoHide();
+    this._bubblePendingDelayMs = delayMs;
+    this._bubbleHideTimer = setTimeout(() => {
+      this._bubbleHideTimer = null;
+      this.hideCatBubble();
+    }, delayMs);
+  }
+
+  pauseBubbleAutoHide() {
+    this.clearBubbleAutoHide();
+  }
+
+  resumeBubbleAutoHide() {
+    const bubble = document.getElementById('cat-speech-bubble');
+    if (!bubble || (bubble.classList && typeof bubble.classList.contains === 'function' && bubble.classList.contains('is-hidden'))) return;
+    this.scheduleBubbleAutoHide(Math.min(this._bubblePendingDelayMs || 4500, 6000));
+  }
+
+  hideCatBubble() {
+    this.clearBubbleAutoHide();
+    const bubble = document.getElementById('cat-speech-bubble');
+    if (bubble && bubble.classList && typeof bubble.classList.add === 'function') {
+      bubble.classList.add('is-hidden');
+    }
+  }
+
+  showCatBubbleNow() {
+    const bubble = document.getElementById('cat-speech-bubble');
+    if (bubble && bubble.classList) {
+      if (typeof bubble.classList.remove === 'function') {
+        bubble.classList.remove('is-hidden');
+        bubble.classList.remove('is-popping');
+      }
+      void bubble.offsetWidth;
+      if (typeof bubble.classList.add === 'function') {
+        bubble.classList.add('is-popping');
+      }
+    }
+  }
+
+  refreshCatSpeechBubble(customPrompt = null) {
+    const prompt = customPrompt || this.getActiveCatCompanionPrompt();
+    const isInteractive = Boolean(prompt);
+    const box = document.getElementById('speech-bubble-text');
+    if (box) {
+      box.innerHTML = isInteractive
+        ? this.renderCatCompanionPromptHtml(prompt)
+        : `<span id="speech-bubble-copy" class="cat-bubble-copy">${escHtml(state.cat.speechText)}</span>`;
+      if (box.classList && typeof box.classList.toggle === 'function') {
+        box.classList.toggle('is-interactive', isInteractive);
+      }
+      this.showCatBubbleNow();
+      this.scheduleBubbleAutoHide(isInteractive ? 12000 : 4500);
+      if (this.sceneInstance && typeof this.sceneInstance.syncBubblePosition === 'function' && this.sceneInstance.canvas) {
+        const s = this.sceneInstance.scale || 2;
+        const originX = Math.max(0, (this.sceneInstance.canvas.width - this.sceneInstance.vWidth * s) / 2);
+        this.sceneInstance.syncBubblePosition(originX, this.sceneInstance.originY || 26, s);
+      }
+    }
+  }
+
+  openCatCompanionBubble() {
+    let prompt = this.getActiveCatCompanionPrompt();
+    if (!prompt && typeof CatLineMoodEngine !== 'undefined' && state.flags.HUMOR !== false) {
+      prompt = {
+        kind: 'mood',
+        question: 'Miau! Como você está se sentindo agora?',
+        options: CatLineMoodEngine.LEVELS.map(l => ({
+          id: String(l.level),
+          emoji: l.emoji,
+          label: l.level === 3 ? 'Médio' : l.label,
+          ariaLabel: l.label
+        }))
+      };
+    }
+    if (!prompt) {
+      prompt = CAT_COMPANION_PROMPTS.wakeup;
+    }
+    try { audio.playMeowGreeting(); } catch (e) {}
+    this.refreshCatSpeechBubble(prompt);
+  }
+
   renderTabHoje() {
+    const activePrompt = this.getActiveCatCompanionPrompt();
     this.contentEl.innerHTML = `
       ${state.availableUpdate ? `
         <div class="pixel-card cream" style="margin-bottom: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
@@ -9322,13 +9781,17 @@ class AppUI {
           </div>
         </div>
       ` : ''}
-      <!-- Palco da Gatinha: Cena Interativa com Balão Dentro da Animação -->
+      <!-- Palco da Gatinha: Cena Interativa com Balão Pixelizado Dentro da Animação -->
       <div class="cat-stage-wrap">
         <div class="scene-canvas-container" id="scene-container">
           <canvas id="scene-canvas"></canvas>
-          ${this.renderCatSpeechBubbleHtml()}
+          ${this.renderCatSpeechBubbleHtml(activePrompt)}
+          <button id="cat-chat-trigger" class="cat-chat-fab ${activePrompt ? 'has-pending' : ''}" onclick="event.stopPropagation(); window.app.openCatCompanionBubble()" aria-label="Conversar com a gatinha" title="Conversar com a gatinha">💬</button>
         </div>
       </div>
+
+      <!-- Tracker Dedicado: Água & Sono do Dia -->
+      ${this.renderWellnessTodayCard()}
 
       <!-- Banner Dinâmico: só aparece quando há tarefa em execução manual -->
       ${(() => {
@@ -9474,7 +9937,7 @@ class AppUI {
       this.sceneInstance = new SceneCanvas(canvas);
       const container = document.getElementById('scene-container');
       container.onclick = (e) => {
-        if (e && e.target && e.target.closest && e.target.closest('#cat-speech-bubble')) return;
+        if (e && e.target && e.target.closest && (e.target.closest('#cat-speech-bubble') || e.target.closest('#cat-chat-trigger'))) return;
         const rect = canvas.getBoundingClientRect();
         const scale = this.sceneInstance.scale;
         const originX = Math.max(0, (canvas.width - this.sceneInstance.vWidth * scale) / 2);
@@ -9512,31 +9975,41 @@ class AppUI {
         const pal = getYarnPalette(getSelectedGoal().yarnColorId);
       };
     }
+    this.scheduleBubbleAutoHide(activePrompt ? 12000 : 4500);
     this.attachSwipeListenersToTimeline();
     this.renderCommitmentModals();
   }
 
-  setCatSpeech(text) {
+  setCatSpeech(text, autoHideMs = 4500) {
     state.cat.speechText = text;
     if (this._speechTimer) {
       clearInterval(this._speechTimer);
       this._speechTimer = null;
     }
+    this.clearBubbleAutoHide();
 
-    const bubble = document.getElementById('cat-speech-bubble');
-    if (bubble && bubble.classList && typeof bubble.classList.remove === 'function') {
-      bubble.classList.remove('is-popping');
-      void bubble.offsetWidth;
-      bubble.classList.add('is-popping');
+    const box = document.getElementById('speech-bubble-text');
+    let target = document.getElementById('speech-bubble-copy') || box;
+    if (box && !document.getElementById('speech-bubble-copy')) {
+      box.innerHTML = `<span id="speech-bubble-copy" class="cat-bubble-copy"></span>`;
+      if (box.classList && typeof box.classList.remove === 'function') {
+        box.classList.remove('is-interactive');
+      }
+      target = document.getElementById('speech-bubble-copy') || box;
     }
 
-    const target = document.getElementById('speech-bubble-copy') || document.getElementById('speech-bubble-text');
-    if (!target) return;
+    this.showCatBubbleNow();
+
+    if (!target) {
+      this.scheduleBubbleAutoHide(autoHideMs);
+      return;
+    }
 
     const reduceMotion = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
       && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion) {
       target.textContent = text;
+      this.scheduleBubbleAutoHide(autoHideMs);
       return;
     }
 
@@ -9550,8 +10023,12 @@ class AppUI {
       } else {
         clearInterval(this._speechTimer);
         this._speechTimer = null;
+        this.scheduleBubbleAutoHide(autoHideMs);
       }
     }, 22);
+    if (!this._speechTimer) {
+      this.scheduleBubbleAutoHide(autoHideMs);
+    }
   }
 
   unmarkDone(id) {
@@ -10134,6 +10611,7 @@ class AppUI {
 
     this.renderDayClosureModal();
     this.renderWeeklyLogModal();
+    this.renderWellnessGoalModal();
   }
 
   computeLogicalDay(ms, startHour = 4) {
@@ -11247,7 +11725,7 @@ class AppUI {
     this.renderActiveTab();
   }
 
-  // Check-ins carinhosos da gatinha conforme hora do dia (dormir, humor, agua/pausa, fechamento)
+  // Check-ins carinhosos da gatinha conforme hora do dia (despertar, humor, fechamento)
   getActiveCatCompanionPrompt() {
     if (state.cat && state.cat.isRestMode) return null;
     const hour = Clock.newDate().getHours();
@@ -11258,7 +11736,7 @@ class AppUI {
     const isDismissed = (k) => Boolean(dismissed[`${dayKey}|${k}`]);
 
     if (hour >= 5 && hour < 12) {
-      if (!hasAnswered('sleep') && !isDismissed('sleep')) return CAT_COMPANION_PROMPTS.sleep;
+      if (!hasAnswered('wakeup') && !isDismissed('wakeup')) return CAT_COMPANION_PROMPTS.wakeup;
       return null;
     }
 
@@ -11274,10 +11752,6 @@ class AppUI {
             ariaLabel: l.label
           }))
         };
-      }
-      const dayNum = parseInt(String(dayKey || '').slice(-2), 10);
-      if (hour >= 14 && !isNaN(dayNum) && (dayNum % 2 === 0) && !hasAnswered('care') && !isDismissed('care')) {
-        return CAT_COMPANION_PROMPTS.care;
       }
       return null;
     }
@@ -11313,7 +11787,7 @@ class AppUI {
     this.updateHUD();
     this.persist();
     this.renderActiveTab();
-    this.setCatSpeech(opt.reply);
+    this.setCatSpeech(opt.reply, 3800);
   }
 
   dismissCatPrompt(kind) {
@@ -11326,12 +11800,13 @@ class AppUI {
     try { audio.playBlip(); } catch (e) {}
     this.persist();
     this.renderActiveTab();
+    this.hideCatBubble();
   }
 
   renderCatCompanionPromptHtml(prompt) {
     if (!prompt || !Array.isArray(prompt.options)) return '';
     const buttons = prompt.options.map(opt => `
-      <button class="cat-mood-chip" onclick="window.app.answerCatCompanionPrompt('${escHtml(prompt.kind)}', '${escHtml(opt.id)}')" aria-label="${escHtml(opt.ariaLabel || opt.label)}">
+      <button class="cat-mood-chip" onclick="event.stopPropagation(); window.app.answerCatCompanionPrompt('${escHtml(prompt.kind)}', '${escHtml(opt.id)}')" aria-label="${escHtml(opt.ariaLabel || opt.label)}">
         <span style="font-size: 20px; line-height: 1;">${opt.emoji}</span>
         <span>${escHtml(opt.label)}</span>
       </button>
@@ -11339,9 +11814,279 @@ class AppUI {
     return `
       <div class="cat-bubble-header">
         <span class="cat-bubble-copy">${escHtml(prompt.question)}</span>
-        <button class="cat-mood-dismiss" onclick="window.app.dismissCatPrompt('${escHtml(prompt.kind)}')">Depois</button>
+        <button class="cat-mood-dismiss" onclick="event.stopPropagation(); window.app.dismissCatPrompt('${escHtml(prompt.kind)}')" aria-label="Fechar">✕</button>
       </div>
       <div class="cat-mood-grid">${buttons}</div>
+    `;
+  }
+
+  // Feature Própria na Aba Hoje: Água e Horas de Sono
+  getTodayWellness() {
+    if (!state.wellness || typeof state.wellness !== 'object') {
+      state.wellness = { waterGoalMl: 2000, sleepGoalHours: 8, daily: {} };
+    }
+    if (!state.wellness.daily || typeof state.wellness.daily !== 'object') {
+      state.wellness.daily = {};
+    }
+    const waterGoalMl = Math.max(500, Math.min(6000, parseInt(state.wellness.waterGoalMl || 2000, 10) || 2000));
+    const sleepGoalHours = Math.max(4, Math.min(12, Number(state.wellness.sleepGoalHours || 8) || 8));
+    if (!state.wellness.daily[state.dayKey]) {
+      state.wellness.daily[state.dayKey] = {
+        waterMl: 0,
+        waterHistory: [],
+        sleepHours: null,
+        waterRewarded: false,
+        sleepRewarded: false
+      };
+    }
+    const today = state.wellness.daily[state.dayKey];
+    if (!Array.isArray(today.waterHistory)) today.waterHistory = [];
+    today.waterMl = Math.max(0, parseInt(today.waterMl || 0, 10) || 0);
+    return { waterGoalMl, sleepGoalHours, today };
+  }
+
+  formatSleepHours(hours) {
+    if (hours === null || hours === undefined || isNaN(Number(hours))) return 'Sem registro';
+    const whole = Math.floor(Number(hours));
+    const mins = Math.round((Number(hours) - whole) * 60);
+    if (mins === 0) return `${whole}h`;
+    return `${whole}h ${mins}min`;
+  }
+
+  addWaterMl(amountMl) {
+    const ml = parseInt(amountMl, 10);
+    if (!ml || ml <= 0) return;
+    const { waterGoalMl, today } = this.getTodayWellness();
+    today.waterMl += ml;
+    today.waterHistory.push(ml);
+
+    let speech = `Boa! +${ml} ml registrados · ${today.waterMl} de ${waterGoalMl} ml`;
+    if (today.waterMl >= waterGoalMl && !today.waterRewarded) {
+      today.waterRewarded = true;
+      state.currencies.peixinhos += 5;
+      state.currencies.vinculo += 2;
+      speech = 'Meta de água batida! Você cuidou muito bem de você! +5🐟';
+      try { audio.playMeowCelebrate(); } catch (e) {}
+    } else {
+      try { audio.playBlip(); } catch (e) {}
+    }
+
+    this.updateHUD();
+    this.persist();
+    this.renderActiveTab();
+    this.setCatSpeech(speech, 4000);
+  }
+
+  undoLastWater() {
+    const { today } = this.getTodayWellness();
+    if (!today.waterHistory.length) return;
+    const last = parseInt(today.waterHistory.pop(), 10) || 0;
+    today.waterMl = Math.max(0, today.waterMl - last);
+    try { audio.playBlip(); } catch (e) {}
+    this.persist();
+    this.renderActiveTab();
+  }
+
+  setSleepHours(hours) {
+    const val = Number(hours);
+    if (isNaN(val)) return;
+    const clamped = Math.max(0.5, Math.min(16, Math.round(val * 2) / 2));
+    const { sleepGoalHours, today } = this.getTodayWellness();
+    today.sleepHours = clamped;
+
+    if (!today.sleepRewarded) {
+      today.sleepRewarded = true;
+      state.currencies.vinculo += 2;
+      try { audio.playPurr(); } catch (e) {}
+    } else {
+      try { audio.playBlip(); } catch (e) {}
+    }
+
+    let speech = 'Que descanso bom! Energia renovada pra hoje!';
+    if (clamped < 6) {
+      speech = 'Dormiu pouquinho... vamos bem no seu ritmo hoje!';
+    } else if (clamped < sleepGoalHours) {
+      speech = 'Sono registrado! Um passo leve de cada vez hoje.';
+    }
+
+    this.updateHUD();
+    this.persist();
+    this.renderActiveTab();
+    this.setCatSpeech(speech, 4000);
+  }
+
+  stepSleepHours(delta) {
+    const { today } = this.getTodayWellness();
+    const base = (today.sleepHours !== null && today.sleepHours !== undefined) ? Number(today.sleepHours) : 7;
+    this.setSleepHours(base + Number(delta || 0));
+  }
+
+  openWellnessGoalModal() {
+    state.activeWellnessGoalModal = true;
+    try { audio.playBlip(); } catch (e) {}
+    this.renderActiveTab();
+  }
+
+  closeWellnessGoalModal() {
+    state.activeWellnessGoalModal = false;
+    try { audio.playBlip(); } catch (e) {}
+    this.renderActiveTab();
+  }
+
+  setWellnessGoalPreset(waterMl, sleepH) {
+    if (waterMl !== null && waterMl !== undefined) {
+      const inp = document.getElementById('input-water-goal-ml');
+      if (inp) inp.value = String(waterMl);
+    }
+    if (sleepH !== null && sleepH !== undefined) {
+      const inp = document.getElementById('input-sleep-goal-h');
+      if (inp) inp.value = String(sleepH);
+    }
+    try { audio.playBlip(); } catch (e) {}
+  }
+
+  saveWellnessGoals() {
+    const wInput = document.getElementById('input-water-goal-ml');
+    const sInput = document.getElementById('input-sleep-goal-h');
+    const waterGoalMl = Math.max(500, Math.min(6000, parseInt((wInput && wInput.value) || '2000', 10) || 2000));
+    const rawSleep = parseFloat((sInput && sInput.value) || '8');
+    const sleepGoalHours = Math.max(4, Math.min(12, Math.round((isNaN(rawSleep) ? 8 : rawSleep) * 2) / 2));
+
+    const { today } = this.getTodayWellness();
+    state.wellness.waterGoalMl = waterGoalMl;
+    state.wellness.sleepGoalHours = sleepGoalHours;
+    if (today.waterMl >= waterGoalMl && !today.waterRewarded) {
+      today.waterRewarded = true;
+      state.currencies.peixinhos += 5;
+      state.currencies.vinculo += 2;
+      this.updateHUD();
+    }
+    state.activeWellnessGoalModal = false;
+    try { audio.playBlip(); } catch (e) {}
+    this.persist();
+    this.renderActiveTab();
+  }
+
+  renderWellnessGoalModal() {
+    if (!state.activeWellnessGoalModal) return;
+    const { waterGoalMl, sleepGoalHours } = this.getTodayWellness();
+    const html = `
+      <div class="simulated-overlay-backdrop" id="wellness-goal-modal" style="display: flex; align-items: center; justify-content: center; z-index: 9999;">
+        <div class="pixel-card" style="max-width: 360px; width: 92%; margin: auto; text-align: left; padding: 18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
+            <h3 style="font-size: 17px; margin: 0; color: ${PALETTE.ink};">⚙️ Metas de Água e Sono</h3>
+            <button class="pixel-btn btn-sm btn-secondary" onclick="window.app.closeWellnessGoalModal()" aria-label="Fechar">✕</button>
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label style="font-size: 13px; font-weight: 700; display: block; margin-bottom: 6px;">💧 Meta diária de água em ml</label>
+            <input type="number" id="input-water-goal-ml" class="pixel-input" min="500" max="6000" step="100" value="${waterGoalMl}" style="width: 100%; font-size: 16px; font-weight: 700;">
+            <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
+              ${[1500, 2000, 2500, 3000].map(v => `
+                <button type="button" class="wellness-chip-btn" style="min-height: 36px; padding: 4px 10px; font-size: 12px;" onclick="window.app.setWellnessGoalPreset(${v}, null)">${v} ml</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label style="font-size: 13px; font-weight: 700; display: block; margin-bottom: 6px;">🌙 Meta de sono por noite em horas</label>
+            <input type="number" id="input-sleep-goal-h" class="pixel-input" min="4" max="12" step="0.5" value="${sleepGoalHours}" style="width: 100%; font-size: 16px; font-weight: 700;">
+            <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
+              ${[6, 7, 8, 9].map(v => `
+                <button type="button" class="wellness-chip-btn" style="min-height: 36px; padding: 4px 12px; font-size: 12px;" onclick="window.app.setWellnessGoalPreset(null, ${v})">${v}h</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <button class="pixel-btn btn-green" style="width: 100%; min-height: 48px;" onclick="window.app.saveWellnessGoals()">✓ Salvar Metas</button>
+            <button class="pixel-btn btn-secondary" style="width: 100%; min-height: 48px;" onclick="window.app.closeWellnessGoalModal()">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    `;
+    if (this.contentEl.insertAdjacentHTML) {
+      this.contentEl.insertAdjacentHTML('beforeend', html);
+    } else {
+      const div = document.createElement('div');
+      div.innerHTML = html;
+      this.contentEl.appendChild(div.firstElementChild);
+    }
+  }
+
+  renderWellnessTodayCard() {
+    const { waterGoalMl, sleepGoalHours, today } = this.getTodayWellness();
+    const waterPct = Math.round((today.waterMl / waterGoalMl) * 100);
+    const waterFillPct = Math.min(100, Math.max(0, waterPct));
+    const waterDone = today.waterMl >= waterGoalMl;
+
+    const hasSleep = today.sleepHours !== null && today.sleepHours !== undefined;
+    const sleepVal = hasSleep ? Number(today.sleepHours) : 0;
+    const sleepPct = hasSleep ? Math.min(100, Math.round((sleepVal / sleepGoalHours) * 100)) : 0;
+    const sleepDone = hasSleep && sleepVal >= sleepGoalHours;
+    const sleepPillClass = !hasSleep ? 'is-calm' : (sleepDone ? 'is-done' : (sleepVal < 6 ? 'is-warn' : 'is-calm'));
+    const sleepLabel = this.formatSleepHours(hasSleep ? sleepVal : null);
+
+    const sleepPresets = [
+      { h: 5, label: '5h' },
+      { h: 6, label: '6h' },
+      { h: 7, label: '7h' },
+      { h: 7.5, label: '7h30' },
+      { h: 8, label: '8h' },
+      { h: 9, label: '9h' }
+    ];
+
+    return `
+      <div class="pixel-card wellness-card" id="card-wellness-today">
+        <div class="wellness-card-head">
+          <h4>💧 Água & 🌙 Sono</h4>
+          <button class="wellness-gear-btn" onclick="window.app.openWellnessGoalModal()">⚙️ Metas</button>
+        </div>
+
+        <div class="wellness-section">
+          <div class="wellness-head">
+            <span class="wellness-title">💧 Hidratação</span>
+            <div class="wellness-stat-group">
+              <span class="wellness-stat">${today.waterMl} / ${waterGoalMl} ml</span>
+              <span class="wellness-pill ${waterDone ? 'is-done' : ''}">${waterPct}%</span>
+            </div>
+          </div>
+          <div class="wellness-bar-track" role="progressbar" aria-valuenow="${waterFillPct}" aria-valuemin="0" aria-valuemax="100">
+            <div class="wellness-bar-fill water ${waterDone ? 'is-done' : ''}" style="width: ${waterFillPct}%;"></div>
+          </div>
+          <div class="wellness-quick-row">
+            <button class="wellness-chip-btn" onclick="window.app.addWaterMl(200)">+200 ml</button>
+            <button class="wellness-chip-btn" onclick="window.app.addWaterMl(300)">+300 ml</button>
+            <button class="wellness-chip-btn" onclick="window.app.addWaterMl(500)">+500 ml</button>
+            <button class="wellness-chip-btn is-icon" onclick="window.app.undoLastWater()" ${today.waterHistory.length === 0 ? 'disabled' : ''} aria-label="Desfazer última água" title="Desfazer último copo">↺</button>
+          </div>
+        </div>
+
+        <div class="wellness-divider"></div>
+
+        <div class="wellness-section">
+          <div class="wellness-head">
+            <span class="wellness-title">🌙 Sono de hoje</span>
+            <div class="wellness-stat-group">
+              <span class="wellness-stat">${escHtml(sleepLabel)}</span>
+              <span class="wellness-pill ${sleepPillClass}">Meta ${sleepGoalHours}h</span>
+            </div>
+          </div>
+          <div class="wellness-bar-track" role="progressbar" aria-valuenow="${sleepPct}" aria-valuemin="0" aria-valuemax="100">
+            <div class="wellness-bar-fill sleep ${sleepDone ? 'is-done' : ''}" style="width: ${sleepPct}%;"></div>
+          </div>
+          <div class="wellness-sleep-presets">
+            ${sleepPresets.map(p => `
+              <button class="wellness-chip-btn ${hasSleep && Math.abs(sleepVal - p.h) < 0.01 ? 'is-active' : ''}" onclick="window.app.setSleepHours(${p.h})">${p.label}</button>
+            `).join('')}
+          </div>
+          <div class="wellness-sleep-stepper">
+            <button class="wellness-chip-btn" style="flex: 1;" onclick="window.app.stepSleepHours(-0.5)">−30 min</button>
+            <span class="wellness-stat" style="min-width: 84px; text-align: center;">${escHtml(hasSleep ? sleepLabel : 'Toque para ajustar')}</span>
+            <button class="wellness-chip-btn" style="flex: 1;" onclick="window.app.stepSleepHours(0.5)">+30 min</button>
+          </div>
+        </div>
+      </div>
     `;
   }
 
@@ -11358,9 +12103,10 @@ class AppUI {
 
   dismissMoodPromptToday() {
     state.moodPromptDismissedDay = state.dayKey;
-    audio.playBlip();
+    try { audio.playBlip(); } catch (e) {}
     this.persist();
     this.renderActiveTab();
+    this.hideCatBubble();
   }
 
   renderCatMoodBubblePromptHtml() {
@@ -11429,7 +12175,7 @@ class AppUI {
     try { audio.playBlip(); } catch (e) {}
     this.persist();
     this.renderActiveTab();
-    if (info) this.setCatSpeech(info.speech);
+    if (info) this.setCatSpeech(info.speech, 3800);
   }
 
   selectAgendaDay(dayStr) {
@@ -12662,6 +13408,7 @@ class AppUI {
       moodPromptDismissedDay: state.moodPromptDismissedDay || null,
       catCheckIns: state.catCheckIns || [],
       catPromptDismissed: state.catPromptDismissed || {},
+      wellness: state.wellness || { waterGoalMl: 2000, sleepGoalHours: 8, daily: {} },
       habits: state.habits
     };
 
@@ -12745,6 +13492,13 @@ class AppUI {
           if (Array.isArray(data.rewardEvents)) state.rewardEvents = data.rewardEvents;
           if (Array.isArray(data.dayClosures)) state.dayClosures = data.dayClosures;
           if (Array.isArray(data.weeklyLogs)) state.weeklyLogs = data.weeklyLogs;
+        }
+        if (validated.data && validated.data.wellness && typeof validated.data.wellness === 'object') {
+          state.wellness = {
+            waterGoalMl: Number(validated.data.wellness.waterGoalMl) || 2000,
+            sleepGoalHours: Number(validated.data.wellness.sleepGoalHours) || 8,
+            daily: (validated.data.wellness.daily && typeof validated.data.wellness.daily === 'object') ? validated.data.wellness.daily : {}
+          };
         }
 
         this.applyAccessibilityClasses();
@@ -16352,7 +17106,7 @@ class AppUI {
   }
 
   async checkAppUpdate() {
-    const APP_VERSION = '3.8.0';
+    const APP_VERSION = '3.9.0';
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     try {
       const res = await fetch('https://api.github.com/repos/MarxPao/cat-line/releases/latest', { cache: 'no-store' });
