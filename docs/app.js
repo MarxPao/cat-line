@@ -2050,6 +2050,7 @@ class SceneCanvas {
     this.ctx = canvas.getContext('2d');
     this.vWidth = 180;
     this.vHeight = 120;
+    this.originY = 26;
     this.frameTick = 0;
     this.tailTick = 0;
     this.scale = 2;
@@ -2060,12 +2061,13 @@ class SceneCanvas {
   }
 
   initResize() {
-    const rect = this.canvas.parentElement ? this.canvas.parentElement.getBoundingClientRect() : { width: 396, height: 240 };
-    const w = Math.max(360, Math.floor(rect.width || 396));
-    const h = 240;
+    const rect = this.canvas.parentElement ? this.canvas.parentElement.getBoundingClientRect() : { width: 396, height: 268 };
+    const w = Math.max(320, Math.floor(rect.width || 396));
+    const h = 268;
     if (this.canvas.width !== w) this.canvas.width = w;
     if (this.canvas.height !== h) this.canvas.height = h;
-    this.scale = Math.max(1, Math.min(Math.floor(w / this.vWidth), Math.floor(h / this.vHeight)));
+    this.originY = 26;
+    this.scale = Math.max(1, Math.min(Math.floor(w / this.vWidth), Math.floor((h - this.originY) / this.vHeight)));
   }
 
   startLoop() {
@@ -2239,25 +2241,28 @@ class SceneCanvas {
     const ctx = this.ctx;
     const s = this.scale;
     const originX = Math.max(0, (this.canvas.width - this.vWidth * s) / 2);
+    const originY = this.originY || 26;
 
+    // 1. Parede e Piso de Ponta a Ponta (sem faixas pretas laterais)
+    const wallBottom = Math.floor(originY + 44 * s);
+    const boardH = Math.ceil(2 * s);
+    ctx.fillStyle = PALETTE.wallCream;
+    ctx.fillRect(0, 0, this.canvas.width, wallBottom);
     ctx.fillStyle = PALETTE.ink;
-    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    ctx.fillRect(0, wallBottom, this.canvas.width, boardH);
+    ctx.fillStyle = PALETTE.woodFloor;
+    ctx.fillRect(0, wallBottom + boardH, this.canvas.width, this.canvas.height - (wallBottom + boardH));
     ctx.imageSmoothingEnabled = false;
 
     function vRect(x, y, w, h, color) {
       ctx.fillStyle = color;
       ctx.fillRect(
         Math.floor(originX + x * s),
-        Math.floor(y * s),
+        Math.floor(originY + y * s),
         Math.ceil(w * s),
         Math.ceil(h * s)
       );
     }
-
-    // 1. Fundo da Sala (Parede Creme e Piso de Madeira)
-    vRect(0, 0, 180, 44, PALETTE.wallCream);
-    vRect(0, 44, 180, 2, PALETTE.ink);
-    vRect(0, 46, 180, this.vHeight - 46, PALETTE.woodFloor);
 
     // Janela 8-bit com céu e nuvem
     vRect(74, 8, 32, 26, PALETTE.ink);
@@ -2320,6 +2325,34 @@ class SceneCanvas {
       spoolCenterY,
       yarnPalette
     );
+
+    // 6. Ancora o balão de fala dentro da cena acompanhando a gatinha
+    this.syncBubblePosition(originX, originY, s);
+  }
+
+  syncBubblePosition(originX, originY, s) {
+    const bubble = document.getElementById('cat-speech-bubble');
+    if (!bubble || !bubble.style) return;
+    const box = document.getElementById('speech-bubble-text');
+    const tail = document.getElementById('cat-bubble-tail');
+    const containerW = this.canvas.clientWidth || this.canvas.width || 360;
+    const bubbleW = bubble.offsetWidth || (box && box.offsetWidth) || 240;
+    const bubbleH = bubble.offsetHeight || 44;
+    const catCenterX = originX + state.cat.x * s;
+    const catHeadTopY = originY + (state.cat.y - 40) * s;
+    const isInteractive = Boolean(box && box.classList && typeof box.classList.contains === 'function' && box.classList.contains('is-interactive'));
+
+    const leftPx = Math.max(8, Math.min(containerW - bubbleW - 8, Math.round(catCenterX - bubbleW / 2)));
+    const topPx = isInteractive ? 8 : Math.max(6, Math.min(Math.round(catHeadTopY - bubbleH - 10), 108));
+
+    bubble.style.left = leftPx + 'px';
+    bubble.style.top = topPx + 'px';
+    bubble.style.transform = 'none';
+
+    if (tail && tail.style) {
+      const tailX = Math.max(18, Math.min(bubbleW - 18, Math.round(catCenterX - leftPx)));
+      tail.style.left = tailX + 'px';
+    }
   }
 
   // Desenha o Novelo do Tempo que vai se enrolando conforme o tempo da meta esgota
@@ -2867,11 +2900,11 @@ class AppUI {
       : `<span id="speech-bubble-copy" class="cat-bubble-copy">${escHtml(state.cat.speechText)}</span>`;
 
     return `
-      <div class="speech-bubble-container is-popping" id="cat-speech-bubble">
-        <div class="speech-bubble-box ${isInteractive ? 'is-interactive' : ''}" id="speech-bubble-text">
+      <div class="speech-bubble-container in-scene is-popping" id="cat-speech-bubble">
+        <div class="speech-bubble-box ${isInteractive ? 'is-interactive' : ''}" id="speech-bubble-text" onclick="event.stopPropagation()">
           ${bodyHtml}
         </div>
-        <div class="speech-bubble-tail"></div>
+        <div class="speech-bubble-tail" id="cat-bubble-tail"></div>
       </div>
     `;
   }
@@ -2887,11 +2920,11 @@ class AppUI {
           </div>
         </div>
       ` : ''}
-      <!-- Palco da Gatinha: Balão Animado + Cena Interativa -->
+      <!-- Palco da Gatinha: Cena Interativa com Balão Dentro da Animação -->
       <div class="cat-stage-wrap">
-        ${this.renderCatSpeechBubbleHtml()}
         <div class="scene-canvas-container" id="scene-container">
           <canvas id="scene-canvas"></canvas>
+          ${this.renderCatSpeechBubbleHtml()}
         </div>
       </div>
 
@@ -3039,11 +3072,13 @@ class AppUI {
       this.sceneInstance = new SceneCanvas(canvas);
       const container = document.getElementById('scene-container');
       container.onclick = (e) => {
+        if (e && e.target && e.target.closest && e.target.closest('#cat-speech-bubble')) return;
         const rect = canvas.getBoundingClientRect();
         const scale = this.sceneInstance.scale;
         const originX = Math.max(0, (canvas.width - this.sceneInstance.vWidth * scale) / 2);
+        const originY = this.sceneInstance.originY || 26;
         const clickVx = Math.round((e.clientX - rect.left - originX) / scale);
-        const clickVy = Math.round((e.clientY - rect.top) / scale) + 25;
+        const clickVy = Math.round((e.clientY - rect.top - originY) / scale) + 25;
 
         // Se tocou / clicou pertinho da gatinha, faz CARINHO HÁPTICO!
         const distToCat = Math.hypot(clickVx - state.cat.x, clickVy - state.cat.y);
@@ -9915,7 +9950,7 @@ class AppUI {
   }
 
   async checkAppUpdate() {
-    const APP_VERSION = '3.7.0';
+    const APP_VERSION = '3.8.0';
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     try {
       const res = await fetch('https://api.github.com/repos/MarxPao/cat-line/releases/latest', { cache: 'no-store' });
