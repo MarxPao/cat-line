@@ -2,10 +2,10 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Cat Line — Agenda, Hábitos, Metas e Foco 8-Bit</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Cat Line — Agenda, Hábitos, Metas e Foco</title>
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'">
-  <meta name="theme-color" content="#181425">
+  <meta name="theme-color" content="#FAF7F2">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -23,17 +23,17 @@
     <div class="phone-frame">
       <!-- Tela do App Cat Line -->
       <div class="app-screen">
-          <!-- Banner de Instalação Rápida no Celular (WebAPK Oficial Google + APK Direto) -->
-          <div id="install-pwa-banner" class="install-banner-wrap" style="display: block;">
-            <div class="install-banner-content" style="flex-wrap: wrap; gap: 6px;">
+          <!-- Banner de Instalação Rápida no Celular (exibido somente quando instalável fora do app) -->
+          <div id="install-pwa-banner" class="install-banner-wrap" style="display: none;">
+            <div class="install-banner-content" style="flex-wrap: wrap; gap: 8px;">
               <span class="install-banner-icon">🐾</span>
               <div class="install-banner-text" style="flex: 1; min-width: 140px;">
                 <strong>Instalar App no Celular</strong>
-                <span>Instale sem erros direto na sua gaveta de apps!</span>
+                <span>Adicione à tela inicial ou baixe o APK nativo</span>
               </div>
-              <button id="btn-pwa-install" class="pixel-btn btn-sm btn-green" style="font-weight:bold;">📲 Instalar (1 Toque)</button>
-              <a href="/CatLine-Instalador.apk" download="CatLine-Instalador.apk" class="pixel-btn btn-sm" style="background:#5A4E7C;color:#fff;text-decoration:none;padding:5px 8px;font-size:11px;border:2px solid #181425;">📦 Baixar APK v3.2.0</a>
-              <button id="btn-pwa-dismiss" class="install-banner-close" onclick="document.getElementById('install-pwa-banner').style.display='none'">✕</button>
+              <button id="btn-pwa-install" class="pixel-btn btn-sm btn-green" style="font-weight:bold;">📲 Instalar</button>
+              <a href="https://github.com/MarxPao/cat-line/releases/latest/download/CatLine.apk" class="pixel-btn btn-sm btn-purple" style="text-decoration:none;">📦 Baixar APK</a>
+              <button id="btn-pwa-dismiss" class="install-banner-close" aria-label="Fechar aviso" onclick="document.getElementById('install-pwa-banner').style.display='none'">✕</button>
             </div>
             <div id="ios-install-hint" class="ios-install-hint-box" style="display: none;">
               No iPhone: toque no ícone <strong>Compartilhar ⎋</strong> e depois em <strong>"Adicionar à Tela de Início"</strong> 📲

@@ -997,6 +997,50 @@ const defaultCommitmentsConfig = (typeof CatLineCommitmentsConfig !== 'undefined
       socialMinutesPerTask: 5
     };
 
+function formatDurationAbs(mins) {
+  const m = Math.max(0, Math.round(Math.abs(mins)));
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  const rem = m % 60;
+  return rem === 0 ? `${h}h` : `${h}h ${rem}min`;
+}
+
+function formatDelayDelta(lateMinutes, tolerance = 10) {
+  const n = Number.isFinite(lateMinutes) ? Math.round(lateMinutes) : 0;
+  if (n === 0) return { label: 'No horário exato', tone: 'ontime', short: '0 min' };
+  if (n < 0) {
+    const d = formatDurationAbs(-n);
+    return { label: `Adiantado ${d}`, tone: 'early', short: `-${d}` };
+  }
+  const d = formatDurationAbs(n);
+  if (n <= tolerance) return { label: `No prazo · +${d}`, tone: 'ontime', short: `+${d}` };
+  return { label: `Atraso de ${d}`, tone: 'late', short: `+${d}` };
+}
+
+function extractArrivalHHMM(occ, checkIn) {
+  const raw = (checkIn && checkIn.actualAt) || (occ && occ.completedAt) || '';
+  if (typeof raw === 'string' && raw.length >= 16) {
+    const hasOffset = raw.endsWith('Z') || /[+-]\d{2}:?\d{2}$/.test(raw);
+    if (!hasOffset && raw[10] === 'T') {
+      return raw.slice(11, 16);
+    }
+    const zone = (occ && occ.plannedZone) || 'America/Sao_Paulo';
+    try {
+      const d = Clock.newDate(raw);
+      if (!isNaN(d.getTime())) {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: zone,
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(d);
+        if (/^\d{2}:\d{2}$/.test(parts)) return parts;
+      }
+    } catch (_) {}
+  }
+  return (occ && occ.time) || '12:00';
+}
+
 // Estado Global da Aplicação
 const state = {
   commitmentsConfig: defaultCommitmentsConfig,
@@ -2919,6 +2963,8 @@ class AppUI {
           👉 Deslize o card para a Direita para Concluir · Deslize para a Esquerda para Excluir
         </div>
 
+        ${this.renderDailyPunctualityCard()}
+
         <div class="timeline-section-wrap" id="hoje-timeline-list">
           ${this.buildUnifiedTimelineHtml()}
         </div>
@@ -3203,12 +3249,15 @@ class AppUI {
       }
     }
 
+    const arrivalHHMM = extractArrivalHHMM(occ, checkInRecord);
+    const diff = formatDelayDelta(lateMinutes, tol);
+
     audio.playMeowCelebrate();
     this.spawnPixelConfetti();
     if (isPunctual) {
-      this.setCatSpeech('No prazo com carinho!');
+      this.setCatSpeech(`Chegada registrada às ${arrivalHHMM} · ${diff.label}. No prazo com carinho!`);
     } else {
-      this.setCatSpeech('Cumprido com carinho! O importante é continuar.');
+      this.setCatSpeech(`Chegada registrada às ${arrivalHHMM} · ${diff.label}. O importante é continuar!`);
     }
 
     this.promptStepCompletionIfLinked(occ);
@@ -3278,16 +3327,55 @@ class AppUI {
     this.renderActiveTab();
   }
 
-  openRetroCheckInDialog(id) {
+  openRetroCheckInDialog(id, isEditingArrival = false) {
     const occ = state.occurrences.find(o => o.id === id);
     if (!occ) return;
+    const chk = (state.checkIns || []).filter(c => c.commitmentId === occ.id).slice(-1)[0];
+    const nowD = Clock.newDate();
+    const nowHHMM = `${String(nowD.getHours()).padStart(2, '0')}:${String(nowD.getMinutes()).padStart(2, '0')}`;
+    const defaultArrival = isEditingArrival ? extractArrivalHHMM(occ, chk) : nowHHMM;
+
     state.activeRetroModal = {
       commitmentId: id,
       title: occ.title,
-      time: occ.time || '18:00'
+      plannedTime: occ.time || '18:00',
+      time: defaultArrival || occ.time || '18:00',
+      dateVal: occ.date || state.dayKey,
+      plannedZone: occ.plannedZone || 'America/Sao_Paulo',
+      isEditingArrival: Boolean(isEditingArrival)
     };
     audio.playBlip();
     this.renderActiveTab();
+  }
+
+  computeArrivalModalDiff(r, timeVal) {
+    const dateVal = (r && r.dateVal) || state.dayKey;
+    const plannedTime = (r && r.plannedTime) || '18:00';
+    const plannedStart = `${dateVal}T${plannedTime}:00`;
+    const actualIso = `${dateVal}T${timeVal || plannedTime}:00`;
+    const plannedZone = (r && r.plannedZone) || 'America/Sao_Paulo';
+    let lateMinutes = 0;
+    if (typeof commitmentStateMachine !== 'undefined' && commitmentStateMachine) {
+      lateMinutes = commitmentStateMachine.calculateLateMinutes(plannedStart, actualIso, plannedZone);
+    } else {
+      lateMinutes = Math.round((Date.parse(actualIso) - Date.parse(plannedStart)) / 60000);
+    }
+    const tol = (state.commitmentsConfig && state.commitmentsConfig.punctuality) ? state.commitmentsConfig.punctuality.toleranceMinutes : 10;
+    return { lateMinutes, diff: formatDelayDelta(lateMinutes, tol), plannedTime, actualTime: timeVal || plannedTime };
+  }
+
+  updateArrivalDiffPreview() {
+    const r = state.activeRetroModal;
+    const inp = document.getElementById('retro-checkin-time-input');
+    const previewEl = document.getElementById('arrival-diff-live-preview');
+    if (!r || !inp || !previewEl) return;
+    const res = this.computeArrivalModalDiff(r, inp.value);
+    previewEl.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="arrival-time-pair">Prazo ${res.plannedTime} → Chegada ${res.actualTime}</span>
+        <span class="delay-pill delay-pill-${res.diff.tone}">${res.diff.label}</span>
+      </div>
+    `;
   }
 
   closeRetroCheckInDialog() {
@@ -3299,8 +3387,9 @@ class AppUI {
   confirmRetroCheckIn(id, actualTime) {
     const occ = state.occurrences.find(o => o.id === id);
     if (!occ) return;
+    const isEditing = Boolean(state.activeRetroModal && state.activeRetroModal.isEditingArrival && state.activeRetroModal.commitmentId === id);
     const isAlreadyDone = occ.state === 'FEITO' || occ.state === 'done';
-    if (isAlreadyDone) return;
+    if (isAlreadyDone && !isEditing) return;
 
     const timeVal = actualTime || (document.getElementById('retro-checkin-time-input') ? document.getElementById('retro-checkin-time-input').value : (occ.time || '18:00'));
     const dateVal = occ.date || state.dayKey;
@@ -3324,36 +3413,45 @@ class AppUI {
     if (!occ.actualDuration) {
       occ.actualDuration = occ.estimatedDuration || occ.plannedMinutes || (occ.effort === 'G' ? 60 : (occ.effort === 'M' ? 30 : 15));
     }
-    this.recordDurationSample(occ);
 
-    const checkInRecord = {
-      id: 'chk_' + occ.id + '_' + Clock.now(),
-      commitmentId: occ.id,
-      actualAt: actualIso,
-      retroactive: true,
-      lateMinutes: lateMinutes
-    };
     if (!state.checkIns) state.checkIns = [];
-    state.checkIns.push(checkInRecord);
-
-    if (!state.rewardEvents) state.rewardEvents = [];
-    if (typeof rewardLedgerEngine !== 'undefined' && rewardLedgerEngine) {
-      const cfg = state.commitmentsConfig || (typeof CatLineCommitmentsConfig !== 'undefined' ? CatLineCommitmentsConfig.DEFAULT_CONFIG : {});
-      const ledgerRes = rewardLedgerEngine.awardCommitmentDone(occ, checkInRecord, state.rewardEvents, cfg, state.dayKey);
-      if (ledgerRes && ledgerRes.events) {
-        state.rewardEvents.push(...ledgerRes.events);
-        state.currencies.peixinhos += (ledgerRes.fishGranted || 0);
-      }
+    const existingChk = state.checkIns.find(c => c.commitmentId === occ.id);
+    if (existingChk && isEditing) {
+      existingChk.actualAt = actualIso;
+      existingChk.lateMinutes = lateMinutes;
     } else {
-      const half = Math.round((occ.reward || 10) * 0.5);
-      state.currencies.peixinhos += half;
-      state.currencies.vinculo += half;
+      this.recordDurationSample(occ);
+      const checkInRecord = {
+        id: 'chk_' + occ.id + '_' + Clock.now(),
+        commitmentId: occ.id,
+        actualAt: actualIso,
+        retroactive: true,
+        lateMinutes: lateMinutes
+      };
+      state.checkIns.push(checkInRecord);
+
+      if (!state.rewardEvents) state.rewardEvents = [];
+      if (typeof rewardLedgerEngine !== 'undefined' && rewardLedgerEngine) {
+        const cfg = state.commitmentsConfig || (typeof CatLineCommitmentsConfig !== 'undefined' ? CatLineCommitmentsConfig.DEFAULT_CONFIG : {});
+        const ledgerRes = rewardLedgerEngine.awardCommitmentDone(occ, checkInRecord, state.rewardEvents, cfg, state.dayKey);
+        if (ledgerRes && ledgerRes.events) {
+          state.rewardEvents.push(...ledgerRes.events);
+          state.currencies.peixinhos += (ledgerRes.fishGranted || 0);
+        }
+      } else {
+        const half = Math.round((occ.reward || 10) * 0.5);
+        state.currencies.peixinhos += half;
+        state.currencies.vinculo += half;
+      }
     }
+
+    const tol = (state.commitmentsConfig && state.commitmentsConfig.punctuality) ? state.commitmentsConfig.punctuality.toleranceMinutes : 10;
+    const diff = formatDelayDelta(lateMinutes, tol);
 
     state.activeRetroModal = null;
     audio.playMeowGreeting();
-    this.setCatSpeech('Check-in retroativo gravado com acolhimento!');
-    this.promptStepCompletionIfLinked(occ);
+    this.setCatSpeech(`Chegada às ${timeVal} · ${diff.label}!`);
+    if (!isEditing) this.promptStepCompletionIfLinked(occ);
     this.updateHUD();
     this.renderActiveTab();
     this.persist();
@@ -3500,20 +3598,32 @@ class AppUI {
 
     if (state.activeRetroModal) {
       const r = state.activeRetroModal;
+      const preview = this.computeArrivalModalDiff(r, r.time);
+      const modalTitle = r.isEditingArrival ? 'Ajustar Hora de Chegada' : 'Marcar Hora de Chegada';
+      const btnLabel = r.isEditingArrival ? '✓ Salvar Nova Chegada' : '✓ Confirmar Chegada';
       const html = `
         <div class="simulated-overlay-backdrop" id="retro-checkin-modal" style="display: flex; align-items: center; justify-content: center; z-index: 9999;">
-          <div class="pixel-card" style="max-width: 360px; width: 92%; margin: auto; text-align: center; border: 4px solid ${PALETTE.cozyPurple}; box-shadow: 6px 6px 0 ${PALETTE.cozyPurple}; background: #fffbf0; padding: 16px;">
+          <div class="pixel-card" style="max-width: 360px; width: 92%; margin: auto; text-align: center; padding: 18px;">
             <div style="font-size: 28px; margin-bottom: 6px;">🕒🐾</div>
-            <h3 style="font-size: 16px; margin: 0 0 6px 0; color: ${PALETTE.cozyPurple};">Check-in Retroativo</h3>
-            <p style="font-size: 13px; color: ${PALETTE.ink}; margin: 6px 0;">
-              Que horas você cumpriu <strong>${escHtml(r.title)}</strong>?
+            <h3 style="font-size: 17px; margin: 0 0 6px 0; color: ${PALETTE.cozyPurple};">${modalTitle}</h3>
+            <p style="font-size: 13.5px; color: ${PALETTE.ink}; margin: 6px 0;">
+              Que horas você chegou em <strong>${escHtml(r.title)}</strong>?
             </p>
-            <div style="margin: 12px 0;">
-              <input type="time" id="retro-checkin-time-input" class="pixel-input" value="${r.time}" style="font-size: 16px; padding: 8px; text-align: center; width: 140px;">
+            <div style="font-size: 12.5px; color: ${PALETTE.grayDark}; margin-bottom: 8px;">
+              Horário marcado: <strong>${r.plannedTime || r.time}</strong>
             </div>
-            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
+            <div style="margin: 10px 0;">
+              <input type="time" id="retro-checkin-time-input" class="pixel-input" value="${r.time}" oninput="window.app.updateArrivalDiffPreview()" style="font-size: 18px; padding: 10px; text-align: center; width: 160px; font-weight: 700;">
+            </div>
+            <div id="arrival-diff-live-preview" class="retro-live-preview">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="arrival-time-pair">Prazo ${preview.plannedTime} → Chegada ${preview.actualTime}</span>
+                <span class="delay-pill delay-pill-${preview.diff.tone}">${preview.diff.label}</span>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px;">
               <button class="pixel-btn btn-green" style="width: 100%; min-height: 48px; font-size: 14px;" onclick="window.app.confirmRetroCheckIn('${r.commitmentId}')">
-                ✓ Confirmar Check-in Retroativo
+                ${btnLabel}
               </button>
               <button class="pixel-btn btn-secondary" style="width: 100%; min-height: 48px; font-size: 14px;" onclick="window.app.closeRetroCheckInDialog()">
                 Cancelar
@@ -8486,6 +8596,75 @@ class AppUI {
   // NOVOS MÉTODOS DE UX, DESIGN, SWIPE, BOTTOM SHEET E LEMBRETES
   // =========================================================
 
+  renderDailyPunctualityCard() {
+    if (state.flags && state.flags.COMPROMISSOS === false) return '';
+    const occs = state.occurrences || [];
+    const tol = (state.commitmentsConfig && state.commitmentsConfig.punctuality) ? state.commitmentsConfig.punctuality.toleranceMinutes : 10;
+    const doneWithArrival = occs.filter(o => {
+      const st = String(o.state || 'pending').toLowerCase();
+      return st === 'done' || st === 'feito';
+    }).map(o => {
+      const chk = (state.checkIns || []).filter(c => c.commitmentId === o.id).slice(-1)[0];
+      const late = (chk && typeof chk.lateMinutes === 'number') ? chk.lateMinutes : (Number.isFinite(o.delayMin) ? o.delayMin : 0);
+      return {
+        title: o.title,
+        planned: o.time || '12:00',
+        arrival: extractArrivalHHMM(o, chk),
+        late,
+        diff: formatDelayDelta(late, tol)
+      };
+    });
+
+    if (doneWithArrival.length === 0) {
+      return `
+        <div class="punctuality-summary-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong style="font-size:13.5px;">⏱️ Pontualidade e Atrasos de Hoje</strong>
+            <span style="font-size:12px; color:${PALETTE.grayDark};">0 de ${occs.length} chegadas</span>
+          </div>
+          <span style="font-size:12.5px; color:${PALETTE.grayDark};">Toque em Cheguei agora ou Informar hora para acompanhar a diferença dos seus prazos.</span>
+        </div>
+      `;
+    }
+
+    const onTimeCount = doneWithArrival.filter(x => x.late <= tol).length;
+    const avgLate = Math.round(doneWithArrival.reduce((acc, x) => acc + x.late, 0) / doneWithArrival.length);
+    const avgLabel = avgLate === 0 ? '0 min' : (avgLate > 0 ? `+${formatDurationAbs(avgLate)}` : `-${formatDurationAbs(-avgLate)}`);
+    const avgColor = avgLate > tol ? '#B91C1C' : (avgLate < 0 ? '#1E40AF' : '#166534');
+
+    return `
+      <div class="punctuality-summary-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <strong style="font-size:13.5px;">⏱️ Pontualidade e Atrasos de Hoje</strong>
+          <span style="font-size:12px; color:${PALETTE.grayDark};">${doneWithArrival.length} de ${occs.length} chegadas</span>
+        </div>
+        <div class="punctuality-metrics-row">
+          <div class="punctuality-stat-chip">
+            <span class="punctuality-stat-val">${doneWithArrival.length}</span>
+            <span class="punctuality-stat-lbl">Chegadas</span>
+          </div>
+          <div class="punctuality-stat-chip">
+            <span class="punctuality-stat-val" style="color:#166534;">${onTimeCount}</span>
+            <span class="punctuality-stat-lbl">No prazo</span>
+          </div>
+          <div class="punctuality-stat-chip">
+            <span class="punctuality-stat-val" style="color:${avgColor};">${avgLabel}</span>
+            <span class="punctuality-stat-lbl">Média</span>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          ${doneWithArrival.slice(0, 3).map(x => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:12px;">
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:48%;">${escHtml(x.title)}</span>
+              <span class="arrival-time-pair" style="font-size:11.5px;">${x.planned} → ${x.arrival}</span>
+              <span class="delay-pill delay-pill-${x.diff.tone}" style="font-size:11px; padding:2px 7px;">${x.diff.short}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
   buildUnifiedTimelineHtml() {
     const items = [];
     if (!state.flags || state.flags.COMPROMISSOS !== false) {
@@ -8604,6 +8783,7 @@ class AppUI {
         : `window.app.deleteOccurrence('${item.id}')`;
 
       let stateBadge = '';
+      let arrivalDiffHtml = '';
       let isWithinUndoWindow = false;
       let undoRemMin = 10;
       let linkedStepText = '';
@@ -8637,6 +8817,16 @@ class AppUI {
 
         if (normSt === 'done') {
           const chk = (state.checkIns || []).filter(c => c.commitmentId === o.id).slice(-1)[0];
+          const tol = (state.commitmentsConfig && state.commitmentsConfig.punctuality) ? state.commitmentsConfig.punctuality.toleranceMinutes : 10;
+          const lateVal = (chk && typeof chk.lateMinutes === 'number') ? chk.lateMinutes : (Number.isFinite(o.delayMin) ? o.delayMin : 0);
+          const arrivalHHMM = extractArrivalHHMM(o, chk);
+          const diff = formatDelayDelta(lateVal, tol);
+          arrivalDiffHtml = `
+            <div class="arrival-diff-box">
+              <span class="arrival-time-pair">Prazo ${o.time || '12:00'} → Cheguei ${arrivalHHMM}</span>
+              <span class="delay-pill delay-pill-${diff.tone}">${diff.label}</span>
+            </div>
+          `;
           if (chk && chk.actualAt) {
             const chkEpoch = typeof chk.actualAt === 'number' ? chk.actualAt : Date.parse(chk.actualAt);
             const elapsed = Math.round((Clock.now() - chkEpoch) / 60000);
@@ -8684,6 +8874,7 @@ class AppUI {
               ? `<button class="pixel-btn btn-sm btn-secondary" style="flex: 1.4; min-height: 48px;" onclick="window.app.undoCommitmentCheckIn('${o.id}')">↩ Desfazer · ${undoRemMin}m restantes</button>`
               : `<button class="pixel-btn btn-sm btn-secondary" style="flex: 1; min-height: 48px;" onclick="${toggleFn}">↩ Reabrir</button>`
             }
+            <button class="pixel-btn btn-sm btn-purple" style="flex: 1; min-height: 48px;" onclick="window.app.openRetroCheckInDialog('${o.id}', true)">🕒 Ajustar chegada</button>
             <button class="pixel-btn btn-sm btn-icon" style="min-width: 48px; min-height: 48px;" onclick="${editFn}" title="Editar">✏️</button>
             <button class="pixel-btn btn-sm btn-danger btn-icon" style="min-width: 48px; min-height: 48px;" onclick="${delFn}" title="Excluir">🗑️</button>
           `;
@@ -8700,16 +8891,16 @@ class AppUI {
           `;
         } else if (normSt === 'unmarked') {
           actionFooterHtml = `
-            <button class="pixel-btn btn-sm btn-purple" style="flex: 1; min-height: 48px;" onclick="window.app.openRetroCheckInDialog('${o.id}')">🕒 Check-in retroativo</button>
+            <button class="pixel-btn btn-sm btn-purple" style="flex: 1; min-height: 48px;" onclick="window.app.openRetroCheckInDialog('${o.id}')">🕒 Informar hora</button>
             <button class="pixel-btn btn-sm btn-secondary" style="flex: 1; min-height: 48px;" onclick="window.app.markCommitmentMissed('${o.id}')">✕ Não cumpri</button>
             <button class="pixel-btn btn-sm btn-gold" style="flex: 1; min-height: 48px;" onclick="window.app.openRescheduleDialog('${o.id}')">🗓️ Remarcar</button>
           `;
         } else {
           actionFooterHtml = `
-            <button class="pixel-btn btn-sm btn-green" style="flex: 1.2; min-height: 48px;" onclick="window.app.checkInLive('${o.id}')">✓ Check-in agora</button>
-            <button class="pixel-btn btn-sm btn-purple" style="flex: 1; min-height: 48px;" onclick="window.app.openRetroCheckInDialog('${o.id}')">🕒 Retroativo</button>
-            <button class="pixel-btn btn-sm btn-secondary" style="flex: 0.9; min-height: 48px;" onclick="window.app.markCommitmentMissed('${o.id}')">✕ Não cumpri</button>
-            <button class="pixel-btn btn-sm btn-gold" style="flex: 0.9; min-height: 48px;" onclick="window.app.openRescheduleDialog('${o.id}')">🗓️ Remarcar</button>
+            <button class="pixel-btn btn-sm btn-green" style="flex: 1 1 44%; min-height: 48px;" onclick="window.app.checkInLive('${o.id}')">✓ Cheguei agora</button>
+            <button class="pixel-btn btn-sm btn-purple" style="flex: 1 1 44%; min-height: 48px;" onclick="window.app.openRetroCheckInDialog('${o.id}')">🕒 Informar hora</button>
+            <button class="pixel-btn btn-sm btn-gold" style="flex: 1; min-height: 48px;" onclick="window.app.openRescheduleDialog('${o.id}')">🗓️ Remarcar</button>
+            <button class="pixel-btn btn-sm btn-secondary" style="flex: 1; min-height: 48px;" onclick="window.app.markCommitmentMissed('${o.id}')">✕ Não cumpri</button>
             <button class="pixel-btn btn-sm btn-icon" style="min-width: 48px; min-height: 48px;" onclick="${editFn}" title="Editar">✏️</button>
             <button class="pixel-btn btn-sm btn-danger btn-icon" style="min-width: 48px; min-height: 48px;" onclick="${delFn}" title="Excluir">🗑️</button>
           `;
@@ -8733,6 +8924,7 @@ class AppUI {
                   </div>
                   <span class="timeline-time-badge">⏰ ${item.time}</span>
                 </div>
+                ${arrivalDiffHtml}
                 ${linkedStepText}
                 <div class="timeline-meta" style="margin-top: 4px;">
                   <span>${item.subtitle}</span>
@@ -9500,7 +9692,7 @@ class AppUI {
   }
 
   async checkAppUpdate() {
-    const APP_VERSION = '3.2.0';
+    const APP_VERSION = '3.4.0';
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     try {
       const res = await fetch('https://api.github.com/repos/MarxPao/cat-line/releases/latest', { cache: 'no-store' });
