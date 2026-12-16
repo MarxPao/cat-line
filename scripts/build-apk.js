@@ -78,8 +78,8 @@ console.log("3. Configurando AndroidManifest.xml (com.catline.app, minSdk=21, ta
 const manifest = `<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.catline.app"
-    android:versionCode="22"
-    android:versionName="3.10.0"
+    android:versionCode="23"
+    android:versionName="3.11.0"
     android:installLocation="auto">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33" />
@@ -237,8 +237,10 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(fileBridge, "AndroidFiles");
         webView.addJavascriptInterface(new WidgetBridge(this), "AndroidWidget");
         webView.addJavascriptInterface(new NotifyBridge(this), "AndroidNotify");
-        webView.loadUrl("file:///android_asset/index.html");
+        webView.addJavascriptInterface(new OtaBridge(this, webView), "AndroidOta");
+        OtaUpdater.loadIntoWebView(this, webView);
         setContentView(webView);
+        OtaUpdater.checkInBackground(this, webView, false);
     }
 
     @Override
@@ -246,6 +248,7 @@ public class MainActivity extends Activity {
         super.onResume();
         // Se a usuaria pediu e o aparelho deu a permissao avancada, religa o bloqueio caso o Android o tenha desligado
         AccessibilityEnabler.healIfNeeded(this);
+        OtaUpdater.checkInBackground(this, webView, false);
     }
 
     @Override

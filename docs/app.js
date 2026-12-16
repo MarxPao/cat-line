@@ -1186,6 +1186,8 @@ const state = {
     daily: {}
   },
   activeWellnessGoalModal: false,
+  otaPendingVersion: null,
+  otaStatusMsg: '',
   lojaSubTab: 'all',
   scheduledStepPreFill: null,
   editingStepId: null,
@@ -2661,6 +2663,7 @@ class AppUI {
     this.checkNativeCompletedTasks();
     this.autoEnableNativeNotifications();
     this.syncNativeReminders();
+    this.initOtaBridge();
     this.checkAppUpdate();
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
@@ -3027,9 +3030,12 @@ class AppUI {
     this.contentEl.innerHTML = `
       ${state.availableUpdate ? `
         <div class="pixel-card cream" style="margin-bottom: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-          <span style="font-size: 13px;">🆕 Versão <strong>v${escHtml(state.availableUpdate.version)}</strong> disponível!</span>
+          <span style="font-size: 13px;">🆕 Versão <strong>v${escHtml(state.availableUpdate.version)}</strong> ${state.availableUpdate.isOtaReady ? 'pronta no app!' : 'disponível!'}</span>
           <div style="display: flex; gap: 6px;">
-            <a href="${escHtml(state.availableUpdate.url)}" target="_blank" class="pixel-btn btn-sm btn-green" style="text-decoration:none;">Atualizar</a>
+            ${state.availableUpdate.isOtaReady
+              ? `<button class="pixel-btn btn-sm btn-green" onclick="window.app.applyOtaUpdateNow()">Atualizar agora</button>`
+              : `<a href="${escHtml(state.availableUpdate.url)}" target="_blank" class="pixel-btn btn-sm btn-green" style="text-decoration:none;">Atualizar</a>`
+            }
             <button class="pixel-btn btn-sm btn-secondary" onclick="window.app.dismissUpdateBanner()">✕</button>
           </div>
         </div>
@@ -9998,6 +10004,8 @@ class AppUI {
 
   renderTabAjustes() {
     this.contentEl.innerHTML = `
+      ${this.renderOtaUpdateCard()}
+
       <div class="pixel-card cream">
         <div class="mobile-stack-card">
           <div style="display: flex; align-items: center; gap: 10px;">
@@ -10687,18 +10695,126 @@ class AppUI {
   }
 
   async checkAppUpdate() {
-    const APP_VERSION = '3.10.0';
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    const manual = Boolean(arguments[0]);
+    const APP_VERSION = '3.11.0';
+    if (typeof window !== 'undefined' && window.AndroidOta) {
+      if (manual && typeof window.AndroidOta.checkNow === 'function') window.AndroidOta.checkNow();
+      return;
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      if (manual) {
+        state.otaStatusMsg = 'Sem conexão agora para verificar novidades.';
+        if (state.activeTab === 'mais' && state.maisSubTab === 'ajustes') this.renderActiveTab();
+      }
+      return;
+    }
     try {
       const res = await fetch('https://api.github.com/repos/MarxPao/cat-line/releases/latest', { cache: 'no-store' });
       if (!res.ok) return;
       const rel = await res.json();
       const latest = String(rel.tag_name || '').replace(/^v/i, '').trim();
       if (latest && latest !== APP_VERSION && latest.localeCompare(APP_VERSION, undefined, { numeric: true }) > 0) {
-        state.availableUpdate = { version: latest, url: 'https://marxpao.github.io/cat-line/' };
-        if (state.activeTab === 'hoje') this.renderActiveTab();
+        state.availableUpdate = { version: latest, url: 'https://marxpao.github.io/cat-line/', isOtaReady: false };
+        state.otaStatusMsg = `Nova versão v${latest} disponível!`;
+        if (state.activeTab === 'hoje' || (state.activeTab === 'mais' && state.maisSubTab === 'ajustes')) this.renderActiveTab();
+      } else if (manual) {
+        state.otaStatusMsg = `Você já está na versão mais recente · v${APP_VERSION}`;
+        if (state.activeTab === 'mais' && state.maisSubTab === 'ajustes') this.renderActiveTab();
       }
     } catch (e) {}
+  }
+
+  initOtaBridge() {
+    if (typeof window === 'undefined') return;
+    window.onCatLineOtaReady = (ver) => {
+      const clean = String(ver || '').trim();
+      if (!clean) return;
+      state.otaPendingVersion = clean;
+      state.otaStatusMsg = `Versão v${clean} baixada e pronta para aplicar.`;
+      state.availableUpdate = { version: clean, url: 'https://marxpao.github.io/cat-line/', isOtaReady: true };
+      if (state.activeTab === 'hoje' || state.activeTab === 'mais') this.renderActiveTab();
+    };
+    window.onCatLineOtaStatus = (info) => {
+      if (!info || typeof info !== 'object') return;
+      if (info.status === 'up_to_date') {
+        state.otaStatusMsg = `Você já está na versão mais recente · v${info.version || '3.11.0'}`;
+      } else if (info.status === 'apk_required') {
+        state.otaStatusMsg = `Versão v${info.version || ''} precisa instalar o novo APK uma vez.`;
+        state.availableUpdate = { version: info.version, url: 'https://marxpao.github.io/cat-line/', isOtaReady: false };
+      } else if (info.status === 'offline') {
+        state.otaStatusMsg = 'Sem conexão agora para verificar novidades.';
+      } else if (info.status === 'error') {
+        state.otaStatusMsg = 'Não consegui validar a atualização agora. Tente depois.';
+      }
+      if (state.activeTab === 'mais' && state.maisSubTab === 'ajustes') this.renderActiveTab();
+    };
+
+    const ota = window.AndroidOta;
+    if (!ota) return;
+    try {
+      if (typeof ota.markBootOk === 'function') ota.markBootOk();
+      if (typeof ota.getStatus === 'function') {
+        const st = JSON.parse(ota.getStatus() || '{}');
+        if (st.pendingVersion) {
+          state.otaPendingVersion = st.pendingVersion;
+          state.availableUpdate = { version: st.pendingVersion, url: 'https://marxpao.github.io/cat-line/', isOtaReady: true };
+        }
+      }
+    } catch (e) {}
+  }
+
+  applyOtaUpdateNow() {
+    this.persist();
+    try { audio.playMeowCelebrate(); } catch (e) {}
+    if (typeof window !== 'undefined' && window.AndroidOta && typeof window.AndroidOta.applyUpdateNow === 'function') {
+      window.AndroidOta.applyUpdateNow();
+      return;
+    }
+    if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
+      window.location.reload();
+    }
+  }
+
+  checkOtaUpdateNow() {
+    state.otaStatusMsg = 'Verificando atualizações...';
+    try { audio.playBlip(); } catch (e) {}
+    if (state.activeTab === 'mais' && state.maisSubTab === 'ajustes') this.renderActiveTab();
+    if (typeof window !== 'undefined' && window.AndroidOta && typeof window.AndroidOta.checkNow === 'function') {
+      window.AndroidOta.checkNow();
+      return;
+    }
+    this.checkAppUpdate(true);
+  }
+
+  renderOtaUpdateCard() {
+    const isApk = typeof window !== 'undefined' && Boolean(window.AndroidOta);
+    let activeVer = '3.11.0';
+    let usingOta = false;
+    if (isApk && typeof window.AndroidOta.getStatus === 'function') {
+      try {
+        const st = JSON.parse(window.AndroidOta.getStatus() || '{}');
+        if (st.activeVersion) activeVer = st.activeVersion;
+        usingOta = Boolean(st.usingOta);
+      } catch (e) {}
+    }
+    const readyVer = state.otaPendingVersion || (state.availableUpdate && state.availableUpdate.isOtaReady ? state.availableUpdate.version : '');
+    return `
+      <div class="pixel-card cream" id="card-ota-updates">
+        <div class="flex-row space-between" style="align-items: center; gap: 8px; margin-bottom: 6px;">
+          <div style="flex: 1; min-width: 0;">
+            <h4 style="margin-bottom: 2px;">🔄 Atualizações Automáticas</h4>
+            <span style="font-size: 12px; color: ${PALETTE.grayDark};">Versão v${escHtml(activeVer)} · ${isApk ? (usingOta ? 'Atualizada direto no app' : 'Recebe novidades direto no app sem reinstalar') : 'Versão web com atualização automática'}</span>
+          </div>
+          <button class="pixel-btn btn-sm btn-purple" style="min-height: 40px;" onclick="window.app.checkOtaUpdateNow()">Verificar</button>
+        </div>
+        ${state.otaStatusMsg ? `<p style="font-size: 12.5px; color: ${PALETTE.cozyPurple}; margin: 4px 0 6px 0; font-weight: 700;">${escHtml(state.otaStatusMsg)}</p>` : ''}
+        ${readyVer ? `
+          <button class="pixel-btn btn-sm btn-green" style="width: 100%; min-height: 44px; margin-top: 4px;" onclick="window.app.applyOtaUpdateNow()">
+            ✨ Aplicar atualização v${escHtml(readyVer)} agora
+          </button>
+        ` : ''}
+      </div>
+    `;
   }
 
   checkNativeCompletedTasks() {

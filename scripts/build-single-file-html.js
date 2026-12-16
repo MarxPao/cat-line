@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -71,5 +72,27 @@ html = html.replace('<script src="app.js"></script>', () => `<script>\n${js}\n</
 const outPath = path.join(__dirname, '..', 'CatLine-App.html');
 fs.writeFileSync(outPath, html, 'utf8');
 
+// Emite pacote OTA para atualizacao automatica dentro do app Android (GitHub Pages -> docs/ota/)
+const versionMatch = js.match(/const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
+const buildApkJs = fs.readFileSync(path.join(__dirname, 'build-apk.js'), 'utf8');
+const codeMatch = buildApkJs.match(/android:versionCode="(\d+)"/);
+const otaVersion = versionMatch ? versionMatch[1] : '3.11.0';
+const minNativeCode = codeMatch ? parseInt(codeMatch[1], 10) : 23;
+const otaDir = path.join(__dirname, '..', 'docs', 'ota');
+fs.mkdirSync(otaDir, { recursive: true });
+const otaBundlePath = path.join(otaDir, 'bundle.html');
+fs.writeFileSync(otaBundlePath, html, 'utf8');
+const otaBuf = fs.readFileSync(otaBundlePath);
+const otaSha = crypto.createHash('sha256').update(otaBuf).digest('hex');
+const otaManifest = {
+  version: otaVersion,
+  sha256: otaSha,
+  size: otaBuf.length,
+  url: 'https://marxpao.github.io/cat-line/ota/bundle.html',
+  minNativeCode
+};
+fs.writeFileSync(path.join(otaDir, 'version.json'), JSON.stringify(otaManifest, null, 2) + '\n', 'utf8');
+
 console.log('Single-file CatLine-App.html generated successfully at:', outPath);
+console.log('OTA bundle + manifest emitted:', otaManifest);
 console.log('File size:', (fs.statSync(outPath).size / 1024).toFixed(2), 'KB');
