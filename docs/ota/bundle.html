@@ -18507,7 +18507,7 @@ class AppUI {
 
   async checkAppUpdate() {
     const manual = Boolean(arguments[0]);
-    const APP_VERSION = '3.11.2';
+    const APP_VERSION = '3.11.3';
     if (typeof window !== 'undefined' && window.AndroidOta) {
       if (manual && typeof window.AndroidOta.checkNow === 'function') window.AndroidOta.checkNow();
       return;
@@ -18548,7 +18548,7 @@ class AppUI {
     window.onCatLineOtaStatus = (info) => {
       if (!info || typeof info !== 'object') return;
       if (info.status === 'up_to_date') {
-        state.otaStatusMsg = `Você já está na versão mais recente · v${info.version || '3.11.2'}`;
+        state.otaStatusMsg = `Você já está na versão mais recente · v${info.version || '3.11.3'}`;
       } else if (info.status === 'apk_required') {
         state.otaStatusMsg = `Versão v${info.version || ''} precisa instalar o novo APK uma vez.`;
         state.availableUpdate = { version: info.version, url: 'https://marxpao.github.io/cat-line/', isOtaReady: false };
@@ -18599,7 +18599,7 @@ class AppUI {
 
   renderOtaUpdateCard() {
     const isApk = typeof window !== 'undefined' && Boolean(window.AndroidOta);
-    let activeVer = '3.11.2';
+    let activeVer = '3.11.3';
     let usingOta = false;
     if (isApk && typeof window.AndroidOta.getStatus === 'function') {
       try {

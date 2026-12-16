@@ -68,6 +68,9 @@ jobs:
           test -f "$SDK_ROOT/platforms/android-33/android.jar"
           echo "SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
 
+      - name: Instalar Pillow para icones do APK
+        run: python3 -m pip install -q --disable-pip-version-check Pillow
+
       - name: Build CatLine.apk
         env:
           CATLINE_KEYSTORE_PASS: ${{ secrets.CATLINE_KEYSTORE_PASS }}

@@ -78,8 +78,8 @@ console.log("3. Configurando AndroidManifest.xml (com.catline.app, minSdk=21, ta
 const manifest = `<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.catline.app"
-    android:versionCode="25"
-    android:versionName="3.11.2"
+    android:versionCode="26"
+    android:versionName="3.11.3"
     android:installLocation="auto">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33" />

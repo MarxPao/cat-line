@@ -144,18 +144,20 @@ if __name__ == "__main__":
                 resized = master_img.resize((size, size), Image.Resampling.LANCZOS)
                 resized.save(icon_path, format="PNG", optimize=True)
             else:
-                with open(icon_path, "wb") as f:
-                    f.write(create_pixel_art_png(size, size))
+                prebuilt = os.path.join(os.path.dirname(web_dir), "android-src", "res", folder, "icon.png")
+                if os.path.exists(prebuilt):
+                    with open(prebuilt, "rb") as src_f, open(icon_path, "wb") as dst_f:
+                        dst_f.write(src_f.read())
+                else:
+                    with open(icon_path, "wb") as f:
+                        f.write(create_pixel_art_png(size, size))
 
         # Also write 192x192 and 512x512 PWA PNG icons in web-preview
-        for pwa_name, pwa_size in [("icon-192.png", 192), ("icon-512.png", 512)]:
-            pwa_path = os.path.join(web_dir, pwa_name)
-            if master_img:
+        if master_img:
+            for pwa_name, pwa_size in [("icon-192.png", 192), ("icon-512.png", 512)]:
+                pwa_path = os.path.join(web_dir, pwa_name)
                 resized = master_img.resize((pwa_size, pwa_size), Image.Resampling.LANCZOS)
                 resized.save(pwa_path, format="PNG", optimize=True)
-            else:
-                with open(pwa_path, "wb") as f:
-                    f.write(create_pixel_art_png(pwa_size, pwa_size))
         print("Icons generated successfully (mdpi..xxxhdpi + PWA 192/512 PNG).")
     elif cmd == "inject-dex":
         inject_dex_into_apk(sys.argv[2], sys.argv[3], sys.argv[4])

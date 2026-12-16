@@ -1,5 +1,5 @@
-// Cat Line — Service Worker PWA (Offline First v22)
-const CACHE_NAME = 'catline-v22';
+// Cat Line — Service Worker PWA (Offline First v23)
+const CACHE_NAME = 'catline-v23';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
