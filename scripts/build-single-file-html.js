@@ -74,10 +74,9 @@ fs.writeFileSync(outPath, html, 'utf8');
 
 // Emite pacote OTA para atualizacao automatica dentro do app Android (GitHub Pages -> docs/ota/)
 const versionMatch = js.match(/const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
-const buildApkJs = fs.readFileSync(path.join(__dirname, 'build-apk.js'), 'utf8');
-const codeMatch = buildApkJs.match(/android:versionCode="(\d+)"/);
-const otaVersion = versionMatch ? versionMatch[1] : '3.11.0';
-const minNativeCode = codeMatch ? parseInt(codeMatch[1], 10) : 23;
+const MIN_NATIVE_OTA_CODE = 23;
+const otaVersion = versionMatch ? versionMatch[1] : '3.11.1';
+const minNativeCode = MIN_NATIVE_OTA_CODE;
 const otaDir = path.join(__dirname, '..', 'docs', 'ota');
 fs.mkdirSync(otaDir, { recursive: true });
 const otaBundlePath = path.join(otaDir, 'bundle.html');

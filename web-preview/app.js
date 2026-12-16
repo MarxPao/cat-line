@@ -1069,10 +1069,13 @@ const CAT_COMPANION_PROMPTS = {
   }
 };
 
+// Data inicial obtida do relogio do aparelho (evita data fixa no codigo)
+const _initialDayKey = (typeof Clock !== 'undefined' && typeof Clock.todayStr === 'function') ? Clock.todayStr() : '2026-10-25';
+
 // Estado Global da Aplicação
 const state = {
   commitmentsConfig: defaultCommitmentsConfig,
-  dayKey: '2026-10-25',
+  dayKey: _initialDayKey,
   currencies: {
     peixinhos: 120,
     novelosDourados: 2,
@@ -1166,12 +1169,12 @@ const state = {
   activeExecutionId: 'occ-2', // Treino ativo por padrão como demonstração viva
   activeExecutionType: 'occurrence',
   occurrences: [
-    { id: 'occ-1', title: 'Estudar Kotlin & Compose', effort: 'M', reward: 10, time: '14:00', plannedStart: '2026-10-25T14:00:00', plannedZone: 'America/Sao_Paulo', plannedMinutes: 30, category: 'ESTUDAR_LER', recurrenceRule: 'Todos os dias', goalId: 'g-1', stepId: null, state: 'done', delayMin: -5, rescheduledFromId: null, createdAt: '2026-10-25T08:00:00Z' },
-    { id: 'occ-2', title: 'Treino de Calistenia', effort: 'G', reward: 20, time: '17:30', plannedStart: '2026-10-25T17:30:00', plannedZone: 'America/Sao_Paulo', plannedMinutes: 60, category: 'TREINAR', recurrenceRule: 'Todos os dias', goalId: null, stepId: null, state: 'pending', delayMin: 0, rescheduledFromId: null, createdAt: '2026-10-25T08:00:00Z' },
-    { id: 'occ-3', title: 'Organizar Escrivaninha', effort: 'P', reward: 5, time: '20:00', plannedStart: '2026-10-25T20:00:00', plannedZone: 'America/Sao_Paulo', plannedMinutes: 15, category: 'CUIDAR_CASA', recurrenceRule: 'Todos os dias', goalId: null, stepId: null, state: 'pending', delayMin: 0, rescheduledFromId: null, createdAt: '2026-10-25T08:00:00Z' }
+    { id: 'occ-1', title: 'Estudar Kotlin & Compose', effort: 'M', reward: 10, time: '14:00', date: _initialDayKey, plannedStart: `${_initialDayKey}T14:00:00`, plannedZone: 'America/Sao_Paulo', plannedMinutes: 30, category: 'ESTUDAR_LER', recurrenceRule: 'Todos os dias', goalId: 'g-1', stepId: null, state: 'done', delayMin: -5, rescheduledFromId: null, createdAt: `${_initialDayKey}T08:00:00Z` },
+    { id: 'occ-2', title: 'Treino de Calistenia', effort: 'G', reward: 20, time: '17:30', date: _initialDayKey, plannedStart: `${_initialDayKey}T17:30:00`, plannedZone: 'America/Sao_Paulo', plannedMinutes: 60, category: 'TREINAR', recurrenceRule: 'Todos os dias', goalId: null, stepId: null, state: 'pending', delayMin: 0, rescheduledFromId: null, createdAt: `${_initialDayKey}T08:00:00Z` },
+    { id: 'occ-3', title: 'Organizar Escrivaninha', effort: 'P', reward: 5, time: '20:00', date: _initialDayKey, plannedStart: `${_initialDayKey}T20:00:00`, plannedZone: 'America/Sao_Paulo', plannedMinutes: 15, category: 'CUIDAR_CASA', recurrenceRule: 'Todos os dias', goalId: null, stepId: null, state: 'pending', delayMin: 0, rescheduledFromId: null, createdAt: `${_initialDayKey}T08:00:00Z` }
   ],
   checkIns: [
-    { id: 'chk_occ-1', commitmentId: 'occ-1', actualAt: '2026-10-25T13:55:00Z', retroactive: false, lateMinutes: -5, isSeed: true }
+    { id: 'chk_occ-1', commitmentId: 'occ-1', actualAt: `${_initialDayKey}T13:55:00Z`, retroactive: false, lateMinutes: -5, isSeed: true }
   ],
   rewardEvents: [],
   dayClosures: [],
@@ -1284,8 +1287,8 @@ const state = {
   briefing: {
     active: false,
     step: 1, // 1: Ritmo, 2: Hábitos, 3: Metas, 4: Foco, 5: Resumo
-    hasDoneOnce: true,
-    lastCompletedDate: '2026-10-25',
+    hasDoneOnce: false,
+    lastCompletedDate: '',
     wakeTime: '07:30',
     sleepTime: '23:00',
     focusPeriod: 'Manhã',
@@ -1659,6 +1662,26 @@ function saveStateToDeviceStorage() {
   }
 }
 
+function syncSeedOccurrencesToDay(targetDay) {
+  if (!targetDay) return;
+  const seedIds = new Set(['occ-1', 'occ-2', 'occ-3']);
+  state.occurrences = (state.occurrences || []).map(o => {
+    if (!o || !seedIds.has(o.id)) return o;
+    const curDate = o.date || (o.plannedStart ? String(o.plannedStart).slice(0, 10) : '');
+    if (curDate !== targetDay && (!curDate || curDate === '2026-10-25' || curDate === _initialDayKey)) {
+      const t = o.time || '12:00';
+      return { ...o, date: targetDay, plannedStart: `${targetDay}T${t}:00` };
+    }
+    return o;
+  });
+  state.checkIns = (state.checkIns || []).map(c => {
+    if (c && c.id === 'chk_occ-1' && c.isSeed && c.actualAt) {
+      return { ...c, actualAt: `${targetDay}T13:55:00Z` };
+    }
+    return c;
+  });
+}
+
 function loadStateFromDeviceStorage() {
   try {
     let raw = localStorage.getItem(STORAGE_KEY);
@@ -1797,6 +1820,18 @@ function loadStateFromDeviceStorage() {
     if (typeof minuteBankEngine !== 'undefined') {
       minuteBankEngine.reconcileDebits(state);
       minuteBankEngine.syncWithNative(state);
+    }
+
+    // Sincroniza dia corrente com o relogio real do dispositivo e migra registros demo antigos
+    const liveToday = (typeof Clock !== 'undefined' && typeof Clock.todayStr === 'function') ? Clock.todayStr() : state.dayKey;
+    if (liveToday) {
+      state.dayKey = liveToday;
+      if (liveToday !== '2026-10-25') {
+        syncSeedOccurrencesToDay(liveToday);
+        if (state.briefing && state.briefing.lastCompletedDate === '2026-10-25') {
+          state.briefing.lastCompletedDate = '';
+        }
+      }
     }
 
     console.log('Cat Line: dados recuperados da memória local do celular com sucesso!');
@@ -2648,12 +2683,21 @@ class AppUI {
     this.sceneInstance = null;
     this._bubbleHideTimer = null;
     this._bubblePendingDelayMs = 4500;
+    this._lastClockDay = Clock.todayStr();
+    if (this._lastClockDay) {
+      state.dayKey = this._lastClockDay;
+      if (this._lastClockDay !== _initialDayKey) {
+        syncSeedOccurrencesToDay(this._lastClockDay);
+      }
+    }
+    this._clockInterval = null;
 
     this.initSidebarControls();
     this.initModuleToggles();
     this.renderNav();
     this.renderActiveTab();
     this.updateHUD();
+    this.startLiveClockLoop();
     this.startAnticsRotation();
     this.startGoalTimeCountdown();
     this.startWindingYarnCanvasesLoop();
@@ -2667,11 +2711,15 @@ class AppUI {
     this.checkAppUpdate();
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
+        this.syncLiveClockAndDay();
         this.checkNativeCompletedTasks();
         this.syncNativeReminders();
         if (state.activeTab === 'foco' || state.activeTab === 'mais') this.renderActiveTab();
       }
     });
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('focus', () => this.syncLiveClockAndDay());
+    }
   }
 
   // Loop de animação dedicado para todos os novelos enrolando o fio (30 FPS)
@@ -2834,11 +2882,52 @@ class AppUI {
     });
   }
 
+  formatHudDateTime() {
+    const dayKey = state.dayKey || Clock.todayStr();
+    const parts = String(dayKey).split('-');
+    const shortWeekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    const refDate = Clock.newDate(`${dayKey}T12:00:00`);
+    const wdLabel = (refDate && !isNaN(refDate.getDay())) ? shortWeekdays[refDate.getDay()] : '';
+    const dateLabel = parts.length === 3 ? `${parts[2]}/${parts[1]}` : dayKey;
+    const now = Clock.newDate();
+    const timeLabel = (now && typeof now.getHours === 'function')
+      ? `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+      : '';
+    return `${wdLabel ? wdLabel + ', ' : ''}${dateLabel}${timeLabel ? ' · ' + timeLabel : ''}`;
+  }
+
+  syncLiveClockAndDay() {
+    const today = Clock.todayStr();
+    if (today && this._lastClockDay && today !== this._lastClockDay) {
+      this._lastClockDay = today;
+      state.dayKey = today;
+      state.agendaSelectedDay = today;
+      state.notifiedTodayKeys = [];
+      this.syncNativeReminders();
+      this.renderActiveTab();
+      this.persist();
+    }
+    const hudDay = document.getElementById('hud-daykey');
+    if (hudDay) hudDay.textContent = this.formatHudDateTime();
+  }
+
+  startLiveClockLoop() {
+    if (this._clockInterval) {
+      clearInterval(this._clockInterval);
+      this._clockInterval = null;
+    }
+    if (typeof setInterval !== 'function') return;
+    this._clockInterval = setInterval(() => {
+      this.syncLiveClockAndDay();
+    }, 15000);
+  }
+
   updateHUD() {
     document.getElementById('val-fish').textContent = state.currencies.peixinhos;
     document.getElementById('val-gold').textContent = state.currencies.novelosDourados;
     document.getElementById('val-bond').textContent = state.currencies.vinculo;
-    document.getElementById('hud-daykey').textContent = `Dia: ${state.dayKey}`;
+    const hudDay = document.getElementById('hud-daykey');
+    if (hudDay) hudDay.textContent = this.formatHudDateTime();
   }
 
   renderNav() {
@@ -2874,6 +2963,11 @@ class AppUI {
     if (state.briefing && state.briefing.active) {
       this.renderBriefingWizard();
       return;
+    }
+    const clockDay = Clock.todayStr();
+    if (clockDay && this._lastClockDay && clockDay !== this._lastClockDay) {
+      this._lastClockDay = clockDay;
+      state.dayKey = clockDay;
     }
     this.checkDailyReplan();
     switch (state.activeTab) {
@@ -10012,7 +10106,7 @@ class AppUI {
             <span style="font-size: 24px; flex-shrink: 0;">📝</span>
             <div style="flex: 1; min-width: 0;">
               <strong style="font-size: 15px; display: block;">Briefing Mensal · Rotina & Metas</strong>
-              <span style="font-size: 12px; color: ${PALETTE.grayDark};">Último: ${escHtml(state.briefing.lastCompletedDate || '')} · Planeje ou edite sua rotina</span>
+              <span style="font-size: 12px; color: ${PALETTE.grayDark};">${(state.briefing.hasDoneOnce && state.briefing.lastCompletedDate) ? 'Último: ' + escHtml(state.briefing.lastCompletedDate) : 'Ainda não realizado'} · Planeje ou edite sua rotina</span>
             </div>
           </div>
           <button class="pixel-btn btn-sm btn-purple" style="width: 100%; margin-top: 6px; min-height: 44px;" onclick="window.app.startBriefing()">
@@ -10696,7 +10790,7 @@ class AppUI {
 
   async checkAppUpdate() {
     const manual = Boolean(arguments[0]);
-    const APP_VERSION = '3.11.0';
+    const APP_VERSION = '3.11.1';
     if (typeof window !== 'undefined' && window.AndroidOta) {
       if (manual && typeof window.AndroidOta.checkNow === 'function') window.AndroidOta.checkNow();
       return;
@@ -10737,7 +10831,7 @@ class AppUI {
     window.onCatLineOtaStatus = (info) => {
       if (!info || typeof info !== 'object') return;
       if (info.status === 'up_to_date') {
-        state.otaStatusMsg = `Você já está na versão mais recente · v${info.version || '3.11.0'}`;
+        state.otaStatusMsg = `Você já está na versão mais recente · v${info.version || '3.11.1'}`;
       } else if (info.status === 'apk_required') {
         state.otaStatusMsg = `Versão v${info.version || ''} precisa instalar o novo APK uma vez.`;
         state.availableUpdate = { version: info.version, url: 'https://marxpao.github.io/cat-line/', isOtaReady: false };
@@ -10788,7 +10882,7 @@ class AppUI {
 
   renderOtaUpdateCard() {
     const isApk = typeof window !== 'undefined' && Boolean(window.AndroidOta);
-    let activeVer = '3.11.0';
+    let activeVer = '3.11.1';
     let usingOta = false;
     if (isApk && typeof window.AndroidOta.getStatus === 'function') {
       try {
