@@ -1,7 +1,7 @@
 {
-  "version": "3.11.1",
-  "sha256": "997d3000fe738895754106eded8415baa37b6624509e4fceabf1ab83a983dcfc",
-  "size": 763739,
+  "version": "3.11.2",
+  "sha256": "3652beec7d0df82ee809a8a09530f6c75253bb0c9cda4a188ef6ef01f9c4e9b9",
+  "size": 769280,
   "url": "https://marxpao.github.io/cat-line/ota/bundle.html",
   "minNativeCode": 23
 }

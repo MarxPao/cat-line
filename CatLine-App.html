@@ -7693,64 +7693,202 @@ const RIGOR_LEVELS = [
   { level: 4, code: 'FIRME', name: '4 Firme', desc: 'Travado durante todo o horário definido' }
 ];
 
-// Sintetizador Web Audio API Chiptune 8-Bit
+// Sintetizador Web Audio API Cozy (timbres suaves, filtrados e sem estalos)
 class ChiptuneSynth {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    this.purrInterval = null;
+    this._tickStep = 0;
   }
 
   init() {
+    if (typeof window === 'undefined') return;
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
       this.ctx = new AudioCtx();
     }
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume();
+    if (this.ctx && this.ctx.state === 'suspended' && typeof this.ctx.resume === 'function') {
+      try { this.ctx.resume(); } catch (e) {}
     }
   }
 
-  playSquareSweep(startHz, endHz, durationMs, volume = 0.25) {
+  playVoice({
+    type = 'sine',
+    startHz = 520,
+    midHz = null,
+    endHz = 620,
+    midAt = 0.45,
+    durationMs = 120,
+    delayMs = 0,
+    attackMs = 8,
+    volume = 0.08,
+    filterHz = 2200
+  } = {}) {
     if (this.muted) return;
     this.init();
+    if (!this.ctx) return;
     try {
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
 
-      osc.type = 'square';
-      const now = this.ctx.currentTime;
-      const dur = durationMs / 1000;
+      osc.type = type;
+      const baseNow = typeof this.ctx.currentTime === 'number' ? this.ctx.currentTime : 0;
+      const start = baseNow + Math.max(0, delayMs) / 1000;
+      const dur = Math.max(0.018, durationMs / 1000);
+      const attack = Math.min(dur * 0.45, Math.max(0.003, attackMs / 1000));
+      const peak = Math.max(0.005, Math.min(0.14, volume));
 
-      osc.frequency.setValueAtTime(startHz, now);
-      osc.frequency.linearRampToValueAtTime(endHz, now + dur);
+      if (osc.frequency && typeof osc.frequency.setValueAtTime === 'function') {
+        osc.frequency.setValueAtTime(startHz, start);
+        if (midHz !== null && typeof osc.frequency.linearRampToValueAtTime === 'function') {
+          osc.frequency.linearRampToValueAtTime(midHz, start + dur * midAt);
+        }
+        if (typeof osc.frequency.exponentialRampToValueAtTime === 'function' && endHz > 0 && startHz > 0) {
+          osc.frequency.exponentialRampToValueAtTime(endHz, start + dur);
+        } else if (typeof osc.frequency.linearRampToValueAtTime === 'function') {
+          osc.frequency.linearRampToValueAtTime(endHz, start + dur);
+        }
+      }
 
-      gain.gain.setValueAtTime(volume, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      if (gain.gain && typeof gain.gain.setValueAtTime === 'function') {
+        gain.gain.setValueAtTime(0.0001, start);
+        if (typeof gain.gain.linearRampToValueAtTime === 'function') {
+          gain.gain.linearRampToValueAtTime(peak, start + attack);
+        }
+        if (typeof gain.gain.exponentialRampToValueAtTime === 'function') {
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        }
+      }
 
-      osc.connect(gain);
+      if (typeof this.ctx.createBiquadFilter === 'function' && filterHz > 0) {
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        if (filter.frequency && typeof filter.frequency.setValueAtTime === 'function') {
+          filter.frequency.setValueAtTime(filterHz, start);
+        }
+        osc.connect(filter);
+        filter.connect(gain);
+      } else {
+        osc.connect(gain);
+      }
+
       gain.connect(this.ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.015);
+    } catch (e) {}
+  }
 
-      osc.start(now);
-      osc.stop(now + dur);
-    } catch (e) {
-      console.warn("Audio error:", e);
-    }
+  playSquareSweep(startHz, endHz, durationMs, volume = 0.08) {
+    this.playVoice({
+      type: 'triangle',
+      startHz,
+      endHz,
+      durationMs,
+      attackMs: 10,
+      volume: Math.min(0.09, volume * 0.45),
+      filterHz: 1800
+    });
   }
 
   playMeowGreeting() {
-    this.playSquareSweep(520, 780, 180, 0.3);
+    this.playVoice({
+      type: 'triangle',
+      startHz: 440,
+      midHz: 650,
+      endHz: 510,
+      midAt: 0.42,
+      durationMs: 220,
+      attackMs: 18,
+      volume: 0.085,
+      filterHz: 1550
+    });
+    this.playVoice({
+      type: 'sine',
+      startHz: 880,
+      midHz: 1300,
+      endHz: 1020,
+      midAt: 0.42,
+      durationMs: 180,
+      delayMs: 10,
+      attackMs: 16,
+      volume: 0.025,
+      filterHz: 2000
+    });
   }
 
   playMeowCelebrate() {
-    this.playSquareSweep(580, 980, 240, 0.35);
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((hz, idx) => {
+      const delay = idx * 62;
+      this.playVoice({
+        type: 'triangle',
+        startHz: hz,
+        endHz: hz * 0.996,
+        durationMs: idx === notes.length - 1 ? 300 : 210,
+        delayMs: delay,
+        attackMs: 10,
+        volume: 0.07,
+        filterHz: 2400
+      });
+      this.playVoice({
+        type: 'sine',
+        startHz: hz * 2,
+        endHz: hz * 2,
+        durationMs: 150,
+        delayMs: delay + 4,
+        attackMs: 8,
+        volume: 0.02,
+        filterHz: 2600
+      });
+    });
   }
 
   playSuccessFanfare() {
-    this.playSquareSweep(580, 980, 240, 0.35);
+    const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
+    notes.forEach((hz, idx) => {
+      const delay = idx * 65;
+      this.playVoice({
+        type: 'triangle',
+        startHz: hz,
+        endHz: hz * 0.998,
+        durationMs: idx === notes.length - 1 ? 420 : 240,
+        delayMs: delay,
+        attackMs: 12,
+        volume: 0.075,
+        filterHz: 2600
+      });
+    });
   }
 
   playPurr() {
-    this.playSquareSweep(95, 115, 320, 0.2);
+    [0, 240].forEach(offset => {
+      this.playVoice({
+        type: 'sine',
+        startHz: 54,
+        midHz: 62,
+        endHz: 52,
+        midAt: 0.5,
+        durationMs: 220,
+        delayMs: offset,
+        attackMs: 45,
+        volume: 0.065,
+        filterHz: 260
+      });
+      this.playVoice({
+        type: 'triangle',
+        startHz: 108,
+        midHz: 124,
+        endHz: 104,
+        midAt: 0.5,
+        durationMs: 210,
+        delayMs: offset,
+        attackMs: 45,
+        volume: 0.022,
+        filterHz: 320
+      });
+    });
   }
 
   startFocusPurrAmbient() {
@@ -7771,11 +7909,50 @@ class ChiptuneSynth {
   }
 
   playBlip() {
-    this.playSquareSweep(680, 720, 30, 0.12);
+    this.playVoice({
+      type: 'sine',
+      startHz: 520,
+      endHz: 660,
+      durationMs: 42,
+      attackMs: 4,
+      volume: 0.06,
+      filterHz: 1900
+    });
+    this.playVoice({
+      type: 'triangle',
+      startHz: 1040,
+      endHz: 980,
+      durationMs: 28,
+      attackMs: 3,
+      volume: 0.018,
+      filterHz: 2200
+    });
+  }
+
+  playTypeTick() {
+    const scale = [440, 466, 494, 466];
+    const hz = scale[this._tickStep++ % scale.length];
+    this.playVoice({
+      type: 'sine',
+      startHz: hz,
+      endHz: hz * 1.04,
+      durationMs: 22,
+      attackMs: 4,
+      volume: 0.022,
+      filterHz: 1300
+    });
   }
 
   playStep() {
-    this.playSquareSweep(220, 180, 25, 0.06);
+    this.playVoice({
+      type: 'sine',
+      startHz: 185,
+      endHz: 110,
+      durationMs: 36,
+      attackMs: 5,
+      volume: 0.032,
+      filterHz: 600
+    });
   }
 }
 
@@ -8881,6 +9058,7 @@ const state = {
   quickCreateType: 'occurrence',
   darkMode: false,
   largeFont: false,
+  soundMuted: false,
   lastDeletedItem: null,
   notificationsEnabled: false,
   notifiedTodayKeys: []
@@ -9171,6 +9349,7 @@ function saveStateToDeviceStorage() {
       minuteBank: state.minuteBank,
       darkMode: state.darkMode,
       largeFont: state.largeFont,
+      soundMuted: Boolean(state.soundMuted),
       notificationsEnabled: state.notificationsEnabled
     };
     const serialized = JSON.stringify(toSave);
@@ -9337,6 +9516,10 @@ function loadStateFromDeviceStorage() {
     }
     if (data.darkMode !== undefined) state.darkMode = Boolean(data.darkMode);
     if (data.largeFont !== undefined) state.largeFont = Boolean(data.largeFont);
+    if (data.soundMuted !== undefined) {
+      state.soundMuted = Boolean(data.soundMuted);
+      audio.muted = state.soundMuted;
+    }
     if (data.notificationsEnabled !== undefined) state.notificationsEnabled = Boolean(data.notificationsEnabled);
 
     if (typeof minuteBankEngine !== 'undefined') {
@@ -10893,7 +11076,7 @@ class AppUI {
     this._speechTimer = setInterval(() => {
       if (i < text.length) {
         target.textContent += text[i];
-        if (i % 2 === 0) audio.playBlip();
+        if (i % 4 === 0 && typeof audio.playTypeTick === 'function') audio.playTypeTick();
         i++;
       } else {
         clearInterval(this._speechTimer);
@@ -17655,6 +17838,9 @@ class AppUI {
           <button class="pixel-btn btn-sm ${state.largeFont ? 'btn-gold' : 'btn-secondary'}" onclick="window.app.toggleLargeFont()">
             ${state.largeFont ? 'A- Fonte Normal' : 'A+ Fonte Ampliada'}
           </button>
+          <button class="pixel-btn btn-sm ${state.soundMuted ? 'btn-secondary' : 'btn-gold'}" onclick="window.app.toggleSoundMuted()">
+            ${state.soundMuted ? '🔇 Sons: Mudo' : '🔊 Sons: Ligados'}
+          </button>
           <button class="pixel-btn btn-sm btn-pink" onclick="window.app.sendTestNotification()">
             🐾 Testar Lembrete Agora
           </button>
@@ -18084,6 +18270,15 @@ class AppUI {
     this.persist();
   }
 
+  toggleSoundMuted() {
+    state.soundMuted = !state.soundMuted;
+    audio.muted = Boolean(state.soundMuted);
+    if (!audio.muted) audio.playBlip();
+    this.setCatSpeech(state.soundMuted ? 'Sons silenciados. 🔇' : 'Sons suaves ligados! 🎵');
+    this.persist();
+    if (state.activeTab === 'mais' && state.maisSubTab === 'ajustes') this.renderActiveTab();
+  }
+
   // Diagnóstico dos avisos no Android: mostra o que impede um aviso de chegar e leva à tela certa.
   getNotifStatus() {
     try {
@@ -18312,7 +18507,7 @@ class AppUI {
 
   async checkAppUpdate() {
     const manual = Boolean(arguments[0]);
-    const APP_VERSION = '3.11.1';
+    const APP_VERSION = '3.11.2';
     if (typeof window !== 'undefined' && window.AndroidOta) {
       if (manual && typeof window.AndroidOta.checkNow === 'function') window.AndroidOta.checkNow();
       return;
@@ -18353,7 +18548,7 @@ class AppUI {
     window.onCatLineOtaStatus = (info) => {
       if (!info || typeof info !== 'object') return;
       if (info.status === 'up_to_date') {
-        state.otaStatusMsg = `Você já está na versão mais recente · v${info.version || '3.11.1'}`;
+        state.otaStatusMsg = `Você já está na versão mais recente · v${info.version || '3.11.2'}`;
       } else if (info.status === 'apk_required') {
         state.otaStatusMsg = `Versão v${info.version || ''} precisa instalar o novo APK uma vez.`;
         state.availableUpdate = { version: info.version, url: 'https://marxpao.github.io/cat-line/', isOtaReady: false };
@@ -18404,7 +18599,7 @@ class AppUI {
 
   renderOtaUpdateCard() {
     const isApk = typeof window !== 'undefined' && Boolean(window.AndroidOta);
-    let activeVer = '3.11.1';
+    let activeVer = '3.11.2';
     let usingOta = false;
     if (isApk && typeof window.AndroidOta.getStatus === 'function') {
       try {
