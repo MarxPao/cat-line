@@ -6331,7 +6331,6 @@ class AppUI {
   createGoalWithColor() {
     const titleEl = document.getElementById('new-goal-title');
     const horizonEl = document.getElementById('new-goal-horizon');
-    const colorEl = document.getElementById('new-goal-color');
     const daysEl = document.getElementById('new-goal-days');
     const rewardEl = document.getElementById('new-goal-reward');
     const costEl = document.getElementById('new-goal-cost');
@@ -6342,11 +6341,12 @@ class AppUI {
     const days = Math.max(1, parseInt((daysEl && daysEl.value) || '7', 10));
     const totalSecs = days * 86400;
     const newId = `g-${Clock.now()}`;
+    const nextColor = YARN_COLORS[state.goals.length % YARN_COLORS.length].id;
     const newGoal = {
       id: newId,
       horizon: (horizonEl && horizonEl.value) || 'SEMANA',
       title,
-      yarnColorId: (colorEl && colorEl.value) || 'pink',
+      yarnColorId: nextColor,
       totalDays: days,
       totalSeconds: totalSecs,
       remainingSeconds: totalSecs,
@@ -6380,14 +6380,12 @@ class AppUI {
     if (!g) return;
     const titleEl = document.getElementById(`edit-goal-title-${id}`);
     const horizonEl = document.getElementById(`edit-goal-horizon-${id}`);
-    const colorEl = document.getElementById(`edit-goal-color-${id}`);
     const daysEl = document.getElementById(`edit-goal-days-${id}`);
     const rewardEl = document.getElementById(`edit-goal-reward-${id}`);
     const costEl = document.getElementById(`edit-goal-cost-${id}`);
 
     if (titleEl && titleEl.value.trim()) g.title = titleEl.value.trim();
     if (horizonEl) g.horizon = horizonEl.value;
-    if (colorEl) g.yarnColorId = colorEl.value;
     if (daysEl) {
       const days = Math.max(1, parseInt(daysEl.value || '7', 10));
       g.totalDays = days;
@@ -6664,6 +6662,24 @@ class AppUI {
     this.persist();
   }
 
+  deleteGoalStep(goalId, stepId) {
+    const goal = state.goals.find(g => g.id === goalId);
+    if (!goal || !Array.isArray(goal.steps)) return;
+    goal.steps = goal.steps.filter(s => s.id !== stepId);
+    if (state.editingStepId === stepId) state.editingStepId = null;
+    if (goalStepEngine && typeof goalStepEngine.calculateProgress === 'function') {
+      goal.progress = goalStepEngine.calculateProgress(goal);
+    } else {
+      const active = goal.steps.filter(s => !s.archived);
+      const doneCount = active.filter(s => Boolean(s.doneAt)).length;
+      goal.progress = active.length > 0 ? (doneCount / active.length) : 0;
+    }
+    audio.playBlip();
+    this.setCatSpeech('Passo excluído.');
+    this.renderTabMetas();
+    this.persist();
+  }
+
   toggleGoalStepDone(goalId, stepId) {
     const goal = state.goals.find(g => g.id === goalId);
     if (!goal || !goal.steps) return;
@@ -6731,8 +6747,8 @@ class AppUI {
   renderTabMetas() {
     this.contentEl.innerHTML = `
       <div class="pixel-card">
-        <h4>🎯 Nova Meta com Novelo Colorido</h4>
-        <p style="font-size: 13.5px; color: ${PALETTE.grayDark}; margin-bottom: 10px;">Defina título, prazo em dias, cor do novelo e seu mimo real:</p>
+        <h4>🎯 Nova Meta</h4>
+        <p style="font-size: 13.5px; color: ${PALETTE.grayDark}; margin-bottom: 10px;">Defina título, horizonte, prazo em dias e seu mimo real:</p>
         <div class="meta-form-stack">
           <input type="text" id="new-goal-title" class="pixel-input" placeholder="Título da meta">
           <div class="meta-form-grid-2">
@@ -6746,36 +6762,32 @@ class AppUI {
               </select>
             </div>
             <div class="meta-field">
-              <label class="meta-field-label" for="new-goal-color">Cor do novelo</label>
-              <select id="new-goal-color" class="pixel-input">
-                ${YARN_COLORS.map(c => `<option value="${c.id}">Novelo ${escHtml(c.name)}</option>`).join('')}
-              </select>
+              <label class="meta-field-label" for="new-goal-days">Duração em dias</label>
+              <input type="number" id="new-goal-days" class="pixel-input" value="7" min="1" max="3650" title="Duração total em dias">
             </div>
           </div>
           <div class="meta-form-grid-2">
             <div class="meta-field">
-              <label class="meta-field-label" for="new-goal-days">Duração em dias</label>
-              <input type="number" id="new-goal-days" class="pixel-input" value="7" min="1" max="3650" title="Duração total em dias">
+              <label class="meta-field-label" for="new-goal-reward">Mimo real ao concluir</label>
+              <input type="text" id="new-goal-reward" class="pixel-input" placeholder="Ex: Dia de descanso">
             </div>
             <div class="meta-field">
               <label class="meta-field-label" for="new-goal-cost">Custo em 🐟</label>
               <input type="number" id="new-goal-cost" class="pixel-input" value="100" min="10" max="1000" title="Custo em Peixinhos">
             </div>
           </div>
-          <input type="text" id="new-goal-reward" class="pixel-input" placeholder="Mimo real ao concluir">
-          <button class="pixel-btn btn-green" style="width: 100%; min-height: 48px;" onclick="window.app.createGoalWithColor()">Criar Meta & Dar Novelo à Gatinha</button>
+          <button class="pixel-btn btn-green" style="width: 100%; min-height: 48px;" onclick="window.app.createGoalWithColor()">Criar Meta</button>
         </div>
       </div>
 
       <div class="pixel-card">
         <div class="flex-row space-between">
-          <h4>🧶 Suas Metas</h4>
+          <h4>🎯 Suas Metas</h4>
         </div>
-        <p style="font-size: 13.5px; color: ${PALETTE.grayDark}; margin: 4px 0 12px 0;">O novelo enrola com o tempo e com seus passos concluídos:</p>
+        <p style="font-size: 13.5px; color: ${PALETTE.grayDark}; margin: 4px 0 12px 0;">Acompanhe o prazo e conclua seus passos no seu ritmo:</p>
         <div class="goals-list-stack">
           ${state.goals.map(g => {
             const pal = getYarnPalette(g.yarnColorId);
-            const isSel = g.id === state.selectedGoalId;
             const isEditing = state.editingGoalId === g.id;
             const currentDays = g.totalDays || Math.max(1, Math.round(g.totalSeconds / 86400));
             const activeSteps = (g.steps || []).filter(s => !s.archived);
@@ -6799,23 +6811,20 @@ class AppUI {
                       </select>
                     </div>
                     <div class="meta-field">
-                      <label class="meta-field-label" for="edit-goal-color-${g.id}">Cor do novelo</label>
-                      <select id="edit-goal-color-${g.id}" class="pixel-input">
-                        ${YARN_COLORS.map(c => `<option value="${c.id}" ${c.id === g.yarnColorId ? 'selected' : ''}>Novelo ${escHtml(c.name)}</option>`).join('')}
-                      </select>
+                      <label class="meta-field-label" for="edit-goal-days-${g.id}">Duração em dias</label>
+                      <input type="number" id="edit-goal-days-${g.id}" class="pixel-input" value="${currentDays}" title="Duração total em dias">
                     </div>
                   </div>
                   <div class="meta-form-grid-2">
                     <div class="meta-field">
-                      <label class="meta-field-label" for="edit-goal-days-${g.id}">Duração em dias</label>
-                      <input type="number" id="edit-goal-days-${g.id}" class="pixel-input" value="${currentDays}" title="Duração total em dias">
+                      <label class="meta-field-label" for="edit-goal-reward-${g.id}">Mimo real</label>
+                      <input type="text" id="edit-goal-reward-${g.id}" class="pixel-input" value="${escHtml(g.reward || '')}" placeholder="Mimo real">
                     </div>
                     <div class="meta-field">
                       <label class="meta-field-label" for="edit-goal-cost-${g.id}">Custo em 🐟</label>
                       <input type="number" id="edit-goal-cost-${g.id}" class="pixel-input" value="${g.rewardCost}" title="Custo em 🐟">
                     </div>
                   </div>
-                  <input type="text" id="edit-goal-reward-${g.id}" class="pixel-input" value="${escHtml(g.reward || '')}" placeholder="Mimo real">
                   <div class="goal-reward-actions">
                     <button class="pixel-btn btn-sm btn-green" onclick="window.app.saveEditGoal('${g.id}')">Salvar</button>
                     <button class="pixel-btn btn-sm btn-secondary" onclick="window.app.cancelEditGoal()">Cancelar</button>
@@ -6825,32 +6834,28 @@ class AppUI {
             }
 
             return `
-              <div class="goal-item-card ${isSel ? 'is-selected' : ''}">
+              <div class="goal-item-card">
                 <div class="goal-item-head">
-                  <canvas class="yarn-color-dot mini-yarn-canvas" width="24" height="24" data-color="${g.yarnColorId}" style="margin-top: 2px;"></canvas>
                   <div class="goal-item-meta">
                     <div class="goal-horizon-row">
                       <span class="goal-horizon-badge">${escHtml(g.horizon)}</span>
                       <span class="goal-duration-pill">${currentDays} dias</span>
                     </div>
                     <strong class="goal-item-title">${escHtml(g.title)}</strong>
-                    <span class="goal-item-sub" style="color: ${pal.shadow};">Novelo ${escHtml(pal.name)} · ⏳ <span id="goal-timer-${g.id}">${formatRemainingTime(g.remainingSeconds)}</span></span>
+                    <span class="goal-item-sub" style="color: ${PALETTE.cozyPurple};">⏳ <span id="goal-timer-${g.id}">${formatRemainingTime(g.remainingSeconds)}</span></span>
                   </div>
                 </div>
 
                 <div class="goal-top-actions">
-                  <button class="pixel-btn btn-sm ${isSel ? 'btn-gold' : ''}" onclick="window.app.selectGoalYarn('${g.id}')">
-                    ${isSel ? '🐾 Na Patinha ✓' : '🐾 Colocar na Patinha'}
-                  </button>
-                  <button class="pixel-btn btn-sm btn-icon" onclick="window.app.startEditGoal('${g.id}')" title="Editar">✏️</button>
-                  <button class="pixel-btn btn-sm btn-danger btn-icon" onclick="window.app.deleteGoal('${g.id}')" title="Descartar">🗑️</button>
+                  <button class="pixel-btn btn-sm" onclick="window.app.startEditGoal('${g.id}')">✏️ Editar</button>
+                  <button class="pixel-btn btn-sm btn-danger" onclick="window.app.deleteGoal('${g.id}')">🗑️ Excluir</button>
                 </div>
 
                 <!-- Animação 8-bit do Novelo se Enrolando pelo Tempo -->
                 <div class="goal-yarn-progress">
                   <div class="goal-yarn-progress-head">
-                    <span>🧶 Enrolamento do novelo</span>
-                    <span id="goal-timepct-${g.id}">${woundPct}% enrolado</span>
+                    <span>🧶 Progresso no prazo</span>
+                    <span id="goal-timepct-${g.id}">${woundPct}%</span>
                   </div>
                   <canvas class="novelo-winding-canvas" data-goal-id="${g.id}"></canvas>
                 </div>
@@ -6903,6 +6908,7 @@ class AppUI {
                               <button class="goal-step-tool-btn" onclick="window.app.reorderGoalStep('${g.id}', '${step.id}', 1)" title="Descer">▼</button>
                               <button class="goal-step-tool-btn" onclick="window.app.splitGoalStep('${g.id}', '${step.id}')" title="Dividir passo em dois">✂️</button>
                               <button class="goal-step-tool-btn" onclick="window.app.archiveGoalStep('${g.id}', '${step.id}')" title="Arquivar passo">📦</button>
+                              <button class="goal-step-tool-btn is-danger" onclick="window.app.deleteGoalStep('${g.id}', '${step.id}')" title="Excluir passo" aria-label="Excluir passo">🗑️</button>
                             </div>
                             <button class="pixel-btn btn-sm btn-pink goal-step-schedule-btn" onclick="window.app.scheduleStep('${g.id}', '${step.id}')" title="Agendar este passo">📅 Agendar</button>
                           </div>
@@ -10985,7 +10991,7 @@ class AppUI {
 
   async checkAppUpdate() {
     const manual = Boolean(arguments[0]);
-    const APP_VERSION = '3.11.3';
+    const APP_VERSION = '3.11.4';
     if (typeof window !== 'undefined' && window.AndroidOta) {
       if (manual && typeof window.AndroidOta.checkNow === 'function') window.AndroidOta.checkNow();
       return;
@@ -11026,7 +11032,7 @@ class AppUI {
     window.onCatLineOtaStatus = (info) => {
       if (!info || typeof info !== 'object') return;
       if (info.status === 'up_to_date') {
-        state.otaStatusMsg = `Você já está na versão mais recente · v${info.version || '3.11.3'}`;
+        state.otaStatusMsg = `Você já está na versão mais recente · v${info.version || '3.11.4'}`;
       } else if (info.status === 'apk_required') {
         state.otaStatusMsg = `Versão v${info.version || ''} precisa instalar o novo APK uma vez.`;
         state.availableUpdate = { version: info.version, url: 'https://marxpao.github.io/cat-line/', isOtaReady: false };
@@ -11077,7 +11083,7 @@ class AppUI {
 
   renderOtaUpdateCard() {
     const isApk = typeof window !== 'undefined' && Boolean(window.AndroidOta);
-    let activeVer = '3.11.3';
+    let activeVer = '3.11.4';
     let usingOta = false;
     if (isApk && typeof window.AndroidOta.getStatus === 'function') {
       try {

@@ -3202,8 +3202,8 @@ body.dark-mode .wellness-pill.is-calm {
 
 .goal-top-actions {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px 44px;
-  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
   align-items: stretch;
 }
 
@@ -3375,6 +3375,18 @@ body.dark-mode .wellness-pill.is-calm {
 
 .goal-step-tool-btn:active {
   transform: scale(0.95);
+}
+
+.goal-step-tool-btn.is-danger {
+  background: #FEE2E2;
+  border-color: #FCA5A5;
+  color: #B91C1C;
+}
+
+body.dark-mode .goal-step-tool-btn.is-danger {
+  background: rgba(217, 87, 99, 0.22);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #FCA5A5;
 }
 
 .goal-step-schedule-btn {
